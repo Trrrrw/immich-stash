@@ -36,13 +36,16 @@
 * {
   box-sizing: border-box;
 }
-html {
-  /* Set the intrinsic popup width without depending on its initial viewport. */
+html,
+body {
+  /* Firefox also needs a concrete body width to size the popup correctly. */
   width: 360px;
+  max-width: 100%;
+}
+html {
   overflow-x: hidden;
 }
 body {
-  width: 100%;
   margin: 0;
   font-size: 14px;
   line-height: 1.5;
@@ -59,6 +62,9 @@ header {
   position: relative;
 }
 h1 {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-size: 17px;
   letter-spacing: -0.3px;
   white-space: nowrap;
