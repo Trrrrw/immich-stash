@@ -1,0 +1,29 @@
+{
+  "name": "immich-stash",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite build --watch",
+    "typecheck": "tsc --noEmit",
+    "build": "vite build && node scripts/check-build.mjs",
+    "test": "node --import tsx --import ./tests/setup.ts --test tests/*.test.ts"
+  },
+  "devDependencies": {
+    "@types/chrome": "latest",
+    "@types/node": "^22.0.0",
+    "tsx": "^4.0.0",
+    "typescript": "^5.9.0",
+    "vite": "^8.0.0"
+  },
+  "packageManager": "pnpm@12.17.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Trrrrw/immich-stash.git"
+  },
+  "homepage": "https://github.com/Trrrrw/immich-stash",
+  "bugs": {
+    "url": "https://github.com/Trrrrw/immich-stash/issues"
+  }
+}

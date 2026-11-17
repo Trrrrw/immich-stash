@@ -1,0 +1,359 @@
+{
+  "extensionDescription": {
+    "message": "将网页图片保存到 Immich，优先获取可用的高质量图片。"
+  },
+  "saveToImmich": {
+    "message": "保存到 Immich"
+  },
+  "settings": {
+    "message": "设置"
+  },
+  "backHome": {
+    "message": "返回主页"
+  },
+  "connectTitle": {
+    "message": "连接 Immich"
+  },
+  "connect": {
+    "message": "连接"
+  },
+  "serverUrl": {
+    "message": "服务器地址"
+  },
+  "apiKey": {
+    "message": "API Key"
+  },
+  "keyPlaceholder": {
+    "message": "输入 Immich API Key"
+  },
+  "defaultAlbum": {
+    "message": "默认相册"
+  },
+  "libraryOnly": {
+    "message": "仅保存到图库"
+  },
+  "sourceOption": {
+    "message": "在图片描述中记录来源链接"
+  },
+  "library": {
+    "message": "图库"
+  },
+  "albumUnavailable": {
+    "message": "相册不可用，请在设置中重新选择"
+  },
+  "noSaves": {
+    "message": "暂无保存任务"
+  },
+  "usage": {
+    "message": "在网页图片上右键 → 保存到 Immich"
+  },
+  "feedback": {
+    "message": "反馈"
+  },
+  "themeSystem": {
+    "message": "跟随系统"
+  },
+  "themeLight": {
+    "message": "浅色"
+  },
+  "themeDark": {
+    "message": "深色"
+  },
+  "themeButton": {
+    "message": "外观：$P1$，点击切换为$P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "connected": {
+    "message": "连接正常"
+  },
+  "disconnected": {
+    "message": "连接失败"
+  },
+  "checking": {
+    "message": "正在检查连接…"
+  },
+  "saving": {
+    "message": "保存中…"
+  },
+  "autoSaved": {
+    "message": "已自动保存"
+  },
+  "saveFailed": {
+    "message": "保存失败"
+  },
+  "completeAddress": {
+    "message": "地址填写完整后自动保存"
+  },
+  "enterKey": {
+    "message": "请填写 API Key"
+  },
+  "configureFirst": {
+    "message": "请先打开扩展，配置 Immich 连接"
+  },
+  "invalidServerUrl": {
+    "message": "服务器地址须为 HTTP / HTTPS 地址，不能包含账号、密码、查询参数或片段"
+  },
+  "invalidKey": {
+    "message": "API Key 无效"
+  },
+  "accessDenied": {
+    "message": "权限不足"
+  },
+  "requestFailed": {
+    "message": "请求失败"
+  },
+  "apiError": {
+    "message": "Immich $P1$：HTTP $P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "invalidKeyResponse": {
+    "message": "Immich API Key 响应无效"
+  },
+  "missingPermissions": {
+    "message": "API Key 缺少权限：$P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "invalidAlbums": {
+    "message": "Immich 相册响应无效"
+  },
+  "invalidUpload": {
+    "message": "Immich 上传响应无效"
+  },
+  "addAlbumFailed": {
+    "message": "添加相册失败：$P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "invalidResponse": {
+    "message": "响应无效"
+  },
+  "unsupportedUrl": {
+    "message": "仅支持 HTTP / HTTPS 图片，暂不支持 blob、data 或本地文件"
+  },
+  "noDownload": {
+    "message": "没有可下载的图片"
+  },
+  "downloadFailed": {
+    "message": "图片下载失败：HTTP $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "invalidImage": {
+    "message": "响应不是可识别的图片文件（可能是登录页、防盗链页面或不支持的格式）"
+  },
+  "sourceFailed": {
+    "message": "来源信息未保存：$P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "albumFailed": {
+    "message": "未加入默认相册：$P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "qualityPixivOrig": {
+    "message": "Pixiv 原图"
+  },
+  "qualityOrig": {
+    "message": "X orig 版本"
+  },
+  "qualityCandidate": {
+    "message": "网页最大 srcset 候选"
+  },
+  "qualityPage": {
+    "message": "网页图片地址"
+  },
+  "duplicate": {
+    "message": "图片已存在，未创建重复资源"
+  },
+  "uploaded": {
+    "message": "图片已上传"
+  },
+  "inAlbum": {
+    "message": "已在默认相册中"
+  },
+  "serverVersion": {
+    "message": "Immich 版本"
+  },
+  "photos": {
+    "message": "我的图片"
+  },
+  "storageUsed": {
+    "message": "已用存储"
+  },
+  "albums": {
+    "message": "相册"
+  },
+  "videosDetail": {
+    "message": "$P1$ 个视频",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "quotaDetail": {
+    "message": "配额 $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "unavailable": {
+    "message": "暂不可用"
+  },
+  "home": {
+    "message": "主页"
+  },
+  "currentAccount": {
+    "message": "当前账户"
+  },
+  "destinationDetail": {
+    "message": "保存到 $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "qualityXFallback": {
+    "message": "X 大尺寸回退版本"
+  },
+  "askEveryTime": {
+    "message": "每次询问"
+  },
+  "chooseAlbum": {
+    "message": "选择相册"
+  },
+  "searchAlbums": {
+    "message": "搜索相册"
+  },
+  "loadingAlbums": {
+    "message": "正在加载相册…"
+  },
+  "noMatchingAlbums": {
+    "message": "没有匹配的相册"
+  },
+  "cancel": {
+    "message": "取消"
+  },
+  "saveImage": {
+    "message": "保存"
+  },
+  "choiceExpired": {
+    "message": "本次保存已取消，请重新右键保存图片"
+  },
+  "openPickerFailed": {
+    "message": "无法在当前页面显示相册选择器"
+  },
+  "chooseAlbumOnSave": {
+    "message": "保存时选择相册"
+  },
+  "saveList": {
+    "message": "保存列表"
+  },
+  "clearCompleted": {
+    "message": "清除已结束"
+  },
+  "retryTask": {
+    "message": "重试"
+  },
+  "taskQueued": {
+    "message": "排队中"
+  },
+  "taskDownloading": {
+    "message": "下载中"
+  },
+  "taskUploading": {
+    "message": "上传中"
+  },
+  "taskSuccess": {
+    "message": "已保存"
+  },
+  "taskDuplicate": {
+    "message": "已存在"
+  },
+  "taskWarning": {
+    "message": "部分完成"
+  },
+  "taskError": {
+    "message": "失败"
+  },
+  "toastQueued": {
+    "message": "已添加到队列"
+  },
+  "taskServerChanged": {
+    "message": "服务器配置已更改，请恢复原服务器后重试"
+  },
+  "taskSummary": {
+    "message": "$P1$ 项进行中，共 $P2$ 项",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "pendingTasks": {
+    "message": "进行中"
+  },
+  "openSaveList": {
+    "message": "查看保存列表，$P1$ 项进行中",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "taskRetention": {
+    "message": "已结束记录保留时间"
+  },
+  "retentionHour": {
+    "message": "1 小时"
+  },
+  "retentionDay": {
+    "message": "1 天"
+  },
+  "retentionWeek": {
+    "message": "7 天"
+  },
+  "retentionMonth": {
+    "message": "30 天"
+  },
+  "retentionForever": {
+    "message": "永久保留"
+  }
+}
