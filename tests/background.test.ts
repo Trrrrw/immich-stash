@@ -45,7 +45,6 @@ test('closing the source tab during download still uploads and retains success i
             Object.assign(local, structuredClone(items));
             if (items.saveTasks?.some((task: any) => task.state === 'success')) done();
           },
-          setAccessLevel: async () => {},
         },
         session: {
           get: async () => session,

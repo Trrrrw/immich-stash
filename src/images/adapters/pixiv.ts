@@ -27,13 +27,13 @@ export async function preparePixivDownload(): Promise<void> {
       id: 1,
       priority: 1,
       action: {
-        type: chrome.declarativeNetRequest.RuleActionType.MODIFY_HEADERS,
-        requestHeaders: [{ header: 'Referer', operation: chrome.declarativeNetRequest.HeaderOperation.SET, value: 'https://www.pixiv.net/' }],
+        type: 'modifyHeaders' as chrome.declarativeNetRequest.RuleActionType,
+        requestHeaders: [{ header: 'Referer', operation: 'set' as chrome.declarativeNetRequest.HeaderOperation, value: 'https://www.pixiv.net/' }],
       },
       condition: {
         urlFilter: '|https://i.pximg.net/',
-        initiatorDomains: [chrome.runtime.id],
-        resourceTypes: [chrome.declarativeNetRequest.ResourceType.XMLHTTPREQUEST],
+        initiatorDomains: [new URL(chrome.runtime.getURL('')).hostname],
+        resourceTypes: ['xmlhttprequest' as chrome.declarativeNetRequest.ResourceType],
       },
     }],
   });

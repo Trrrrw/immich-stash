@@ -62,8 +62,8 @@ chrome.alarms.onAlarm.addListener((alarm) => {
 });
 void drainQueue().catch(console.error);
 
-// Only extension pages need settings; no content script can read the API key.
-void chrome.storage.local.setAccessLevel({ accessLevel: 'TRUSTED_CONTEXTS' });
+// Chromium can additionally restrict local storage to extension pages.
+void chrome.storage.local.setAccessLevel?.({ accessLevel: 'TRUSTED_CONTEXTS' });
 function createMenu(): void {
   chrome.contextMenus.removeAll(() => {
     chrome.contextMenus.create({

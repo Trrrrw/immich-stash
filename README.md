@@ -6,6 +6,7 @@
 
 <p align="center">
   <a href="#install"><img src="https://img.shields.io/badge/Chromium-120%2B-4285F4?logo=googlechrome&amp;logoColor=white" alt="Chromium 120+"></a>
+  <a href="#firefox"><img src="https://img.shields.io/badge/Firefox-153%2B-FF7139?logo=firefoxbrowser&amp;logoColor=white" alt="Firefox 153+"></a>
   <a href="public/manifest.json"><img src="https://img.shields.io/badge/Manifest-V3-4CAF50" alt="Manifest V3"></a>
   <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&amp;logoColor=white" alt="TypeScript"></a>
   <a href="package.json"><img src="https://img.shields.io/badge/pnpm-12.17.0-F69220?logo=pnpm&amp;logoColor=white" alt="pnpm 12.17.0"></a>
@@ -19,7 +20,7 @@
 
 Right-click an image, choose **Save to Immich**, and keep browsing. Immich Stash looks for a higher-quality version before saving, keeps the downloaded bytes unchanged, and uploads directly to your server.
 
-An independent Chromium extension, built with TypeScript, Manifest V3, and native HTML/CSS. No runtime dependencies, telemetry, or cloud account.
+An independent Chromium and Firefox extension, built with TypeScript, Manifest V3, and native HTML/CSS. No runtime dependencies, telemetry, or cloud account.
 
 ## Features
 
@@ -31,12 +32,17 @@ An independent Chromium extension, built with TypeScript, Manifest V3, and nativ
 
 ## Install
 
-Requires a Chromium-based browser version **120+**. The current installation method is to build and load the extension locally.
+Requires Chromium **120+** or Firefox **153+**. The current installation method is to build and load the extension locally.
 
 With [Node.js](https://nodejs.org/) **22.12+** and pnpm **12.17.0** installed, download [the source](https://github.com/Trrrrw/immich-stash) and run these commands in the project directory:
 
 ```sh
 pnpm install --frozen-lockfile
+```
+
+### Chromium
+
+```sh
 pnpm build
 ```
 
@@ -45,6 +51,16 @@ pnpm build
 3. Pin Immich Stash to the toolbar and open it to connect your server.
 
 After rebuilding, click **Reload** on the extension's card in the browser's extension manager.
+
+### Firefox
+
+```sh
+pnpm build:firefox
+```
+
+Open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on**, and select **`dist-firefox/manifest.json`**. Reload it from the same page after rebuilding.
+
+Temporary add-ons must be loaded again after restarting Firefox. Permanent installation requires Mozilla signing; no signature-check setting needs to be changed for temporary loading.
 
 ## Connect and save
 
@@ -86,13 +102,15 @@ Local storage is not an encrypted credential vault. HTTP connections transmit th
 ## Development
 
 ```sh
-pnpm dev        # Rebuild when source files change
-pnpm typecheck  # Check TypeScript
-pnpm test       # Run tests with mocked network requests
-pnpm build      # Build and validate the Manifest V3 bundle
+pnpm dev            # Rebuild when source files change
+pnpm typecheck      # Check TypeScript
+pnpm test           # Run tests with mocked network requests
+pnpm build          # Build and validate the Chromium bundle
+pnpm dev:firefox    # Watch the Firefox build
+pnpm build:firefox  # Build and validate the Firefox bundle
 ```
 
-`pnpm dev` writes to `dist/`; reload the extension after changes. Site adapters live in `src/images/adapters/`, separate from downloads, Immich API calls, and popup code.
+`pnpm dev` writes to `dist/`; `pnpm dev:firefox` writes to `dist-firefox/`. Reload the extension after changes. Site adapters live in `src/images/adapters/`, separate from downloads, Immich API calls, and popup code.
 
 Tests cover X metadata matching and size fallbacks, image formats and filenames, uploads and duplicate responses, album/source failures, localization, and save feedback.
 

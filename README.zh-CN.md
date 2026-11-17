@@ -6,6 +6,7 @@
 
 <p align="center">
   <a href="#安装"><img src="https://img.shields.io/badge/Chromium-120%2B-4285F4?logo=googlechrome&amp;logoColor=white" alt="Chromium 120+"></a>
+  <a href="#firefox"><img src="https://img.shields.io/badge/Firefox-153%2B-FF7139?logo=firefoxbrowser&amp;logoColor=white" alt="Firefox 153+"></a>
   <a href="public/manifest.json"><img src="https://img.shields.io/badge/Manifest-V3-4CAF50" alt="Manifest V3"></a>
   <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&amp;logoColor=white" alt="TypeScript"></a>
   <a href="package.json"><img src="https://img.shields.io/badge/pnpm-12.17.0-F69220?logo=pnpm&amp;logoColor=white" alt="pnpm 12.17.0"></a>
@@ -19,7 +20,7 @@
 
 在图片上右键，选择 **保存到 Immich**，继续浏览。Immich Stash 会优先寻找更高质量的图片，保留下载文件的原始字节，直接上传到你的服务器。
 
-一个独立开发的 Chromium 扩展，使用 TypeScript、Manifest V3 和原生 HTML/CSS，无运行时依赖、遥测或云端账号。
+一个独立开发的 Chromium / Firefox 扩展，使用 TypeScript、Manifest V3 和原生 HTML/CSS，无运行时依赖、遥测或云端账号。
 
 ## 功能
 
@@ -31,12 +32,17 @@
 
 ## 安装
 
-需要 **120+** 版本的 Chromium 内核浏览器。当前通过本地构建、加载已解压扩展的方式安装。
+支持 Chromium **120+** 或 Firefox **153+**。当前通过本地构建、加载扩展的方式安装。
 
 安装 [Node.js](https://nodejs.org/) **22.12+** 和 pnpm **12.17.0**，下载[项目源码](https://github.com/Trrrrw/immich-stash)，在项目目录运行：
 
 ```sh
 pnpm install --frozen-lockfile
+```
+
+### Chromium
+
+```sh
 pnpm build
 ```
 
@@ -45,6 +51,16 @@ pnpm build
 3. 将 Immich Stash 固定到工具栏，打开扩展并连接服务器。
 
 重新构建后，在浏览器扩展管理页点击扩展卡片上的 **重新加载**。
+
+### Firefox
+
+```sh
+pnpm build:firefox
+```
+
+打开 `about:debugging#/runtime/this-firefox`，点击 **临时载入附加组件**，选择 **`dist-firefox/manifest.json`**。重新构建后，在同一页面点击 **重新载入**。
+
+临时附加组件在 Firefox 重启后需要重新载入。长期安装需要 Mozilla 签名；临时载入无需修改签名检查设置。
 
 ## 连接与保存
 
@@ -86,13 +102,15 @@ pnpm build
 ## 开发
 
 ```sh
-pnpm dev        # 源码变化时重新构建
-pnpm typecheck  # TypeScript 类型检查
-pnpm test       # 使用 Mock 网络请求运行测试
-pnpm build      # 构建并检查 Manifest V3 产物
+pnpm dev            # 源码变化时重新构建
+pnpm typecheck      # TypeScript 类型检查
+pnpm test           # 使用 Mock 网络请求运行测试
+pnpm build          # 构建并检查 Chromium 产物
+pnpm dev:firefox    # 监听源码并构建 Firefox 版
+pnpm build:firefox  # 构建并检查 Firefox 产物
 ```
 
-`pnpm dev` 输出到 `dist/`，修改后需重新加载扩展。网站适配器位于 `src/images/adapters/`，与下载、Immich API 通信和 Popup 代码分离。
+`pnpm dev` 输出到 `dist/`，`pnpm dev:firefox` 输出到 `dist-firefox/`，修改后需重新加载扩展。网站适配器位于 `src/images/adapters/`，与下载、Immich API 通信和 Popup 代码分离。
 
 测试覆盖 X 媒体匹配及尺寸回退、图片格式和文件名、上传与重复响应、相册和来源记录失败、本地化及保存反馈。
 

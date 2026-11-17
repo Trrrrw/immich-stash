@@ -17,3 +17,21 @@ test('Pixiv resolves the selected page number to the API original without guessi
   assert.equal(candidates[0].url, original);
   assert.equal(candidates[0].quality, 'pixiv-orig');
 });
+
+test('Pixiv request rule uses standard literals and the extension origin, not the Firefox add-on ID', async () => {
+  const { preparePixivDownload } = await import('../src/images/adapters/pixiv.ts');
+  const previous = globalThis.chrome;
+  let submitted: any;
+  Object.assign(globalThis, { chrome: {
+    runtime: { id: 'immich-stash@trrw.cn', getURL: () => 'moz-extension://22222222-2222-4222-8222-222222222222/' },
+    declarativeNetRequest: { updateDynamicRules: async (rules: unknown) => { submitted = rules; } },
+  } });
+  try {
+    await preparePixivDownload();
+    const rule = submitted.addRules[0];
+    assert.equal(rule.action.type, 'modifyHeaders');
+    assert.deepEqual(rule.action.requestHeaders, [{ header: 'Referer', operation: 'set', value: 'https://www.pixiv.net/' }]);
+    assert.deepEqual(rule.condition.initiatorDomains, ['22222222-2222-4222-8222-222222222222']);
+    assert.deepEqual(rule.condition.resourceTypes, ['xmlhttprequest']);
+  } finally { Object.assign(globalThis, { chrome: previous }); }
+});

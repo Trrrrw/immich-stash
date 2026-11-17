@@ -1,32 +1,40 @@
 import assert from 'node:assert/strict';
 import { readFile, access } from 'node:fs/promises';
-const manifest = JSON.parse(await readFile('dist/manifest.json', 'utf8'));
+const directory = process.argv[2] || 'dist';
+const firefox = directory === 'dist-firefox';
+const manifest = JSON.parse(await readFile(`${directory}/manifest.json`, 'utf8'));
 assert.equal(manifest.manifest_version, 3);
 assert.equal(manifest.background.type, 'module');
+if (firefox) {
+  assert.deepEqual(manifest.background.scripts, ['background.js']);
+  assert.ok(!manifest.background.service_worker);
+  assert.ok(manifest.browser_specific_settings.gecko.id);
+  assert.equal(manifest.browser_specific_settings.gecko.strict_min_version, '153.0');
+} else assert.equal(manifest.background.service_worker, 'background.js');
 assert.deepEqual(manifest.host_permissions, ['http://*/*', 'https://*/*']);
 assert.ok(!manifest.optional_host_permissions?.length);
 assert.ok(!manifest.content_scripts?.length);
 for (const file of [
-  manifest.background.service_worker,
+  ...(manifest.background.scripts || [manifest.background.service_worker]),
   manifest.action.default_popup,
   ...Object.values(manifest.icons),
 ])
-  await access(`dist/${file}`);
+  await access(`${directory}/${file}`);
 for (const page of [manifest.action.default_popup]) {
-  const html = await readFile(`dist/${page}`, 'utf8');
+  const html = await readFile(`${directory}/${page}`, 'utf8');
   for (const [, file] of html.matchAll(/<(?:script|link|img)\b[^>]*\b(?:src|href)="([^"#]+)"/g)) {
     assert.ok(
       !/^https?:/.test(file),
       'Extension UI must not load remote assets',
     );
-    await access(`dist/${file.replace(/^\//, '')}`);
+    await access(`${directory}/${file.replace(/^\//, '')}`);
   }
 }
 console.log('Manifest V3 and referenced build assets verified.');
 
 const catalogs = await Promise.all(
   ['en', 'zh_CN'].map(async (locale) =>
-    JSON.parse(await readFile(`dist/_locales/${locale}/messages.json`, 'utf8')),
+    JSON.parse(await readFile(`${directory}/_locales/${locale}/messages.json`, 'utf8')),
   ),
 );
 assert.equal(manifest.default_locale, 'en');
