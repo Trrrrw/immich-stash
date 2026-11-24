@@ -7,25 +7,31 @@ Each release section includes both `English` and `简体中文` subsections so G
 ## [Unreleased]
 
 ### English
+
+### 简体中文
+
+## [0.2.0] - 2026-11-24
+
+### English
+- Add full Firefox 153+ extension support with a dedicated Manifest V3 build.
+- Fix Firefox toolbar popup width and scaling layout issues.
+- Refresh extension descriptions and documentation across English and Simplified Chinese.
 - Add automated CI verification and multi-store release workflows.
 
 ### 简体中文
+- 新增完整的 Firefox 153+ 扩展支持及独立 Manifest V3 构建。
+- 修复 Firefox 工具栏 Popup 宽度与缩放裁切问题。
+- 优化中英文扩展简介与说明文档。
 - 新增自动化 CI 校验与三端商店自动发布工作流。
 
 ## [0.1.0] - 2026-11-17
 
 ### English
-- Initial release for Chromium 120+ and Firefox 153+.
-- Save web images to a self-hosted Immich server directly from the right-click context menu.
-- Fetch higher-quality candidates from `<img srcset>`, with dedicated original-image adapters for X / Twitter and Pixiv.
-- Support default albums, per-site album memory in "Ask every time" mode, and optional source page links in image descriptions.
-- Add a persistent serial save queue, standalone save list, retry controls, and configurable finished-record retention.
-- Include English and Simplified Chinese UI with system, light, and dark themes.
+- Initial store verification release for Chromium 120+.
+- Save web images directly to a self-hosted Immich server with original-image adapters for X / Twitter and Pixiv.
+- Support default albums, per-site album memory in "Ask every time" mode, optional source links, and a persistent serial save queue.
 
 ### 简体中文
-- 首个正式版本，支持 Chromium 120+ 与 Firefox 153+。
-- 在网页图片上右键即可直接保存到自部署的 Immich 服务器。
-- 自动尝试 `<img srcset>` 中更高分辨率的图片，并为 X / Twitter 与 Pixiv 提供专用原图适配。
-- 支持默认相册、“每次询问”模式下按网站记忆上次相册，以及在图片描述中记录来源链接。
-- 提供持久化串行保存队列、独立保存列表、失败重试与已结束记录保留时长设置。
-- 内置中英双语界面，支持跟随系统、浅色与深色主题。
+- 首个 Chromium 120+ 商店验证版本。
+- 支持右键保存网页图片至自部署 Immich 服务器，内置 X / Twitter 与 Pixiv 原图适配。
+- 支持默认相册、“每次询问”模式下按网站记忆上次相册、来源链接记录及持久化串行保存队列。
