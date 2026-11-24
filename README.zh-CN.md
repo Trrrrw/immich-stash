@@ -32,7 +32,13 @@
 
 ## 安装
 
-支持 Chromium **120+** 或 Firefox **153+**。当前通过本地构建、加载扩展的方式安装。
+支持 Chromium **120+** 或 Firefox **153+**。
+
+- Chrome：[Chrome 应用商店](https://chromewebstore.google.com/detail/immich-stash/ifeblafdaflkbgbofippkanpdhjjadki)
+- Edge：[Microsoft Edge 加载项](https://microsoftedge.microsoft.com/addons/detail/immich-stash/edebaiigfmafcbdhejijkoilngbeoafd)
+- Firefox：[Firefox 附加组件](https://addons.mozilla.org/zh-CN/firefox/addon/immich-stash/)
+
+## 本地构建与加载
 
 安装 [Node.js](https://nodejs.org/) **22.12+** 和 pnpm **12.17.0**，下载[项目源码](https://github.com/Trrrrw/immich-stash)，在项目目录运行：
 

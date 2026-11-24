@@ -32,7 +32,13 @@ An independent Chromium and Firefox extension, built with TypeScript, Manifest V
 
 ## Install
 
-Requires Chromium **120+** or Firefox **153+**. The current installation method is to build and load the extension locally.
+Requires Chromium **120+** or Firefox **153+**.
+
+- Chrome: [Chrome Web Store](https://chromewebstore.google.com/detail/immich-stash/ifeblafdaflkbgbofippkanpdhjjadki)
+- Edge: [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/immich-stash/edebaiigfmafcbdhejijkoilngbeoafd)
+- Firefox: [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/immich-stash/)
+
+## Build and load locally
 
 With [Node.js](https://nodejs.org/) **22.12+** and pnpm **12.17.0** installed, download [the source](https://github.com/Trrrrw/immich-stash) and run these commands in the project directory:
 
