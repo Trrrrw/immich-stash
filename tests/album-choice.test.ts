@@ -45,7 +45,12 @@ test(
             },
           },
           session: {
-            get: async () => structuredClone(session),
+            get: async (keys?: string | string[]) => {
+              if (typeof keys === 'string') {
+                return keys in session ? { [keys]: structuredClone(session[keys]) } : {};
+              }
+              return structuredClone(session);
+            },
             set: async (data: Record<string, unknown>) => {
               Object.assign(session, structuredClone(data));
             },
@@ -203,7 +208,128 @@ test(
       assert.deepEqual(requests, [info.srcUrl, 'https://immich.test/api/assets']);
       assert.equal(settings.albumId, '$ask');
       assert.deepEqual(session, {});
+
+      // A page without a valid HTTP hostname (e.g. about:blank) still saves without crashing.
+      const blankPicker = await open(44, { ...info, pageUrl: 'about:blank' });
+      assert.equal(blankPicker.options.selectedAlbumId, '');
+      const blankSaved = waitForSaves(4);
+      assert.deepEqual(await send({ ...confirm, requestId: blankPicker.options.requestId, albumId: 'chosen' }, 44), { ok: true });
+      await blankSaved;
+      assert.deepEqual(session, {});
     } finally {
+      mock.restoreAll();
+      Object.assign(globalThis, { chrome: previousChrome });
+    }
+  },
+);
+
+test(
+  'a stalled picker injection in one tab does not block album choices in another tab',
+  { timeout: 2000 },
+  async () => {
+    const previousChrome = globalThis.chrome;
+    let click!: (info: chrome.contextMenus.OnClickData, tab?: chrome.tabs.Tab) => void;
+    let message!: (
+      data: unknown,
+      sender: chrome.runtime.MessageSender,
+      respond: (value: unknown) => void,
+    ) => unknown;
+    const session: Record<string, unknown> = {};
+    const local: Record<string, any> = {};
+    const pickers = new Map<number, PickerOptions>();
+    const settings = {
+      serverUrl: 'https://immich.test',
+      apiKey: 'key',
+      albumId: '$ask',
+      saveSource: false,
+    };
+    let releaseStalled!: () => void;
+    const stalled = new Promise<void>((resolve) => { releaseStalled = resolve; });
+    let stalledStarted!: () => void;
+    const waitStalledStarted = new Promise<void>((resolve) => { stalledStarted = resolve; });
+    let readyTabB!: () => void;
+    const waitReadyTabB = new Promise<void>((resolve) => { readyTabB = resolve; });
+
+    Object.assign(globalThis, {
+      chrome: {
+        alarms: { create: async () => {}, clear: async () => true, onAlarm: { addListener: () => {} } },
+        i18n: previousChrome.i18n,
+        storage: {
+          onChanged: { addListener: () => {} },
+          local: {
+            setAccessLevel: async () => {},
+            get: async () => ({ settings, ...local }),
+            set: async (data: Record<string, any>) => { Object.assign(local, structuredClone(data)); },
+          },
+          session: {
+            get: async (key?: string) => (key && key in session ? { [key]: structuredClone(session[key]) } : {}),
+            set: async (data: Record<string, unknown>) => { Object.assign(session, structuredClone(data)); },
+            remove: async (key: string) => { delete session[key]; },
+          },
+        },
+        runtime: {
+          onInstalled: { addListener: () => {} },
+          onStartup: { addListener: () => {} },
+          onMessage: { addListener: (fn: typeof message) => { message = fn; } },
+        },
+        tabs: { onRemoved: { addListener: () => {} } },
+        contextMenus: { onClicked: { addListener: (fn: typeof click) => { click = fn; } } },
+        scripting: {
+          executeScript: async (options: {
+            func: unknown;
+            args?: [PickerOptions];
+            target: { tabId: number };
+          }) => {
+            if (options.func === renderAlbumPicker && options.args) {
+              pickers.set(options.target.tabId, options.args[0]);
+              if (options.target.tabId === 101) {
+                stalledStarted();
+                await stalled;
+              } else if (options.target.tabId === 102) {
+                readyTabB();
+              }
+            }
+            return [{ documentId: `doc-${options.target.tabId}` }];
+          },
+        },
+      },
+    });
+
+    mock.method(globalThis, 'fetch', async (url: string) => {
+      if (url.endsWith('/api-keys/me')) return Response.json({ permissions: ['all'] });
+      if (url.endsWith('/api/albums')) return Response.json([{ id: 'a1', albumName: 'Travel' }]);
+      return new Response(new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10, 1]));
+    });
+
+    const baseInfo = {
+      menuItemId: 'save-to-immich',
+      srcUrl: 'https://img.test/pic.png',
+      pageUrl: 'https://site.test/post',
+      editable: false,
+    };
+
+    try {
+      await import(`../src/background.ts?isolated=${Date.now()}`);
+      click(baseInfo, { id: 101 } as chrome.tabs.Tab);
+      await waitStalledStarted;
+
+      click(baseInfo, { id: 102 } as chrome.tabs.Tab);
+      await waitReadyTabB;
+
+      const reply = await new Promise<unknown>((resolve) => {
+        message(
+          { type: 'getAlbumChoices', requestId: pickers.get(102)!.requestId },
+          { tab: { id: 102 }, documentId: 'doc-102' } as chrome.runtime.MessageSender,
+          resolve,
+        );
+      });
+      assert.deepEqual(reply, {
+        ok: true,
+        albums: [{ id: 'a1', albumName: 'Travel' }],
+      });
+      releaseStalled();
+    } finally {
+      releaseStalled();
       mock.restoreAll();
       Object.assign(globalThis, { chrome: previousChrome });
     }

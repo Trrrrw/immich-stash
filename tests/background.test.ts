@@ -1,7 +1,6 @@
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
-import { renderSaveToast } from '../src/toast.ts';
-import type { Feedback } from '../src/save.ts';
+import { renderSaveToast, type ToastMessage } from '../src/toast.ts';
 
 test('closing the source tab during download still uploads and retains success in the popup', async () => {
   let click:
@@ -13,7 +12,7 @@ test('closing the source tab during download still uploads and retains success i
   const session: Record<string, unknown> = {};
   const local: Record<string, any> = {};
   const requests: string[] = [];
-  const toasts: { target: unknown; message: Feedback }[] = [];
+  const toasts: { target: unknown; message: ToastMessage }[] = [];
   let systemNotifications = 0;
   let badges = 0;
   let badgeText = 'ERR';
@@ -83,7 +82,7 @@ test('closing the source tab during download still uploads and retains success i
         }) => {
           if (closed) throw new Error('No tab with id: 42');
           if (options.func === renderSaveToast) {
-            const message = options.args![0] as Feedback;
+            const message = options.args![0] as ToastMessage;
             toasts.push({ target: options.target, message });
 
             return [{ documentId: 'document-top' }];
@@ -166,7 +165,8 @@ test('closing the source tab during download still uploads and retains success i
     assert.deepEqual(injectedTarget, { tabId: 42, frameIds: [0] });
     assert.equal(local.saveTasks[0].state, 'success');
     assert.equal(local.saveTasks[0].settings.apiKey, undefined);
-    assert.equal(toasts[0].message.message, '已添加到队列');
+    assert.equal(toasts[0].message.message, '已加入保存队列');
+    assert.equal(toasts[0].message.theme, 'system');
     assert.equal(toasts.length, 1);
     assert.equal(systemNotifications, 0);
     assert.equal(badges, 0);

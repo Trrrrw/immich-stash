@@ -13,6 +13,8 @@ import {
   type Settings,
 } from './settings';
 
+type Theme = 'system' | 'light' | 'dark';
+
 const menuId = 'save-to-immich';
 const queueAlarm = 'save-queue';
 const cleanupAlarm = 'task-history-cleanup';
@@ -78,7 +80,6 @@ chrome.runtime.onInstalled.addListener(() => {
   // Clear toolbar feedback left by older builds; new saves only use the page toast.
   void chrome.action.setBadgeText({ text: '' });
   void chrome.action.setTitle({ title: 'Immich Stash' });
-
 });
 chrome.runtime.onStartup.addListener(createMenu);
 
@@ -88,29 +89,59 @@ interface ToastTarget {
 }
 
 const albumChoiceKey = (tabId: number) => `albumChoice:${tabId}`;
-let albumChoiceChanges: Promise<unknown> = Promise.resolve();
-function changeAlbumChoice<T>(operation: () => Promise<T>): Promise<T> {
-  // Serialize same-tab replacement and consumption, including shared site album updates.
-  const result = albumChoiceChanges.then(operation);
-  albumChoiceChanges = result.catch(() => {});
+const albumChoiceLocks = new Map<number, Promise<unknown>>();
+function changeAlbumChoice<T>(tabId: number, operation: () => Promise<T>): Promise<T> {
+  const previous = albumChoiceLocks.get(tabId) ?? Promise.resolve();
+  const result = previous.then(operation);
+  const settled = result.catch(() => {});
+  albumChoiceLocks.set(tabId, settled);
+  void settled.finally(() => {
+    if (albumChoiceLocks.get(tabId) === settled) albumChoiceLocks.delete(tabId);
+  });
   return result;
 }
 
+let siteAlbumWrites: Promise<unknown> = Promise.resolve();
+function siteAlbumKey(serverUrl: string, pageUrl: string): string | undefined {
+  if (!URL.canParse(pageUrl)) return undefined;
+  const { hostname } = new URL(pageUrl);
+  return hostname ? `${serverUrl}|${hostname}` : undefined;
+}
+function rememberSiteAlbum(serverUrl: string, pageUrl: string, albumId: string): Promise<void> {
+  const key = siteAlbumKey(serverUrl, pageUrl);
+  if (!key) return Promise.resolve();
+  const next = siteAlbumWrites.then(async () => {
+    const { siteAlbums = {} } = await chrome.storage.local.get<{
+      siteAlbums?: Record<string, string>;
+    }>('siteAlbums');
+    siteAlbums[key] = albumId;
+    await chrome.storage.local.set({ siteAlbums });
+  });
+  siteAlbumWrites = next.catch(() => {});
+  return next;
+}
+
 chrome.tabs.onRemoved.addListener((tabId) => {
-  void changeAlbumChoice(() =>
+  void changeAlbumChoice(tabId, () =>
     chrome.storage.session.remove(albumChoiceKey(tabId)),
   ).catch(console.error);
 });
 
+async function getStoredTheme(): Promise<Theme> {
+  const { theme } = await chrome.storage.local.get<{ theme?: Theme }>('theme');
+  return theme || 'system';
+}
+
 async function feedback(result: ToastMessage, target?: ToastTarget): Promise<void> {
   if (!target) return;
   try {
+    const theme = result.theme ?? await getStoredTheme();
     const [injection] = await chrome.scripting.executeScript({
       target: target.documentId
         ? { tabId: target.tabId, documentIds: [target.documentId] }
         : { tabId: target.tabId, frameIds: [0] },
       func: renderSaveToast,
-      args: [result],
+      args: [{ ...result, theme }],
     });
     target.documentId = injection.documentId;
   } catch (error) {
@@ -137,38 +168,48 @@ async function chooseAlbum(
     target,
   };
   const key = albumChoiceKey(target.tabId);
-  await changeAlbumChoice(async () => {
-    const { theme, siteAlbums = {} } = await chrome.storage.local.get<{
+  const { theme, selectedAlbumId } = await changeAlbumChoice(target.tabId, async () => {
+    const { theme: storedTheme, siteAlbums = {} } = await chrome.storage.local.get<{
       siteAlbums?: Record<string, string>;
-      theme?: 'system' | 'light' | 'dark';
+      theme?: Theme;
     }>(['theme', 'siteAlbums']);
     await chrome.storage.session.set({ [key]: choice });
-    try {
-      await chrome.scripting.executeScript({
-        target: { tabId: target.tabId, documentIds: [target.documentId!] },
-        func: renderAlbumPicker,
-        args: [
-          {
-            requestId: choice.id,
-            selectedAlbumId: siteAlbums[`${settings.serverUrl}|${new URL(selection.pageUrl).hostname}`] || '',
-            theme: theme || 'system',
-            labels: {
-              title: t('chooseAlbum'),
-              search: t('searchAlbums'),
-              library: t('libraryOnly'),
-              save: t('saveImage'),
-              cancel: t('cancel'),
-              loading: t('loadingAlbums'),
-              empty: t('noMatchingAlbums'),
-            },
-          },
-        ],
-      });
-    } catch (error) {
-      await chrome.storage.session.remove(key);
-      throw error;
-    }
+    const siteKey = siteAlbumKey(settings.serverUrl, selection.pageUrl);
+    return {
+      theme: storedTheme || 'system',
+      selectedAlbumId: (siteKey ? siteAlbums[siteKey] : '') || '',
+    };
   });
+  try {
+    await chrome.scripting.executeScript({
+      target: { tabId: target.tabId, documentIds: [target.documentId!] },
+      func: renderAlbumPicker,
+      args: [
+        {
+          requestId: choice.id,
+          selectedAlbumId,
+          theme,
+          labels: {
+            title: t('chooseAlbum'),
+            search: t('searchAlbums'),
+            library: t('libraryOnly'),
+            save: t('saveImage'),
+            cancel: t('cancel'),
+            loading: t('loadingAlbums'),
+            empty: t('noMatchingAlbums'),
+          },
+        },
+      ],
+    });
+  } catch (error) {
+    await changeAlbumChoice(target.tabId, async () => {
+      const { [key]: current } = await chrome.storage.session.get<
+        Record<string, AlbumChoice | undefined>
+      >(key);
+      if (current?.id === choice.id) await chrome.storage.session.remove(key);
+    });
+    throw error;
+  }
 }
 
 async function run(selection: ImageSelection, tabId?: number, documentId?: string): Promise<void> {
@@ -215,27 +256,23 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
     const tabId = sender.tab?.id;
     if (tabId === undefined) throw new Error(t('choiceExpired'));
     const key = albumChoiceKey(tabId);
-    const choice = await changeAlbumChoice(async () => {
-      const { [key]: choice } = await chrome.storage.session.get<
+    const choice = await changeAlbumChoice(tabId, async () => {
+      const { [key]: current } = await chrome.storage.session.get<
         Record<string, AlbumChoice | undefined>
       >(key);
       if (
-        !choice?.target ||
-        choice.id !== message.requestId ||
-        sender.documentId !== choice.target.documentId
+        !current?.target ||
+        current.id !== message.requestId ||
+        sender.documentId !== current.target.documentId
       ) throw new Error(t('choiceExpired'));
 
-      if (message.type === 'saveToAlbum') {
-        const { siteAlbums = {} } = await chrome.storage.local.get<{ siteAlbums?: Record<string, string> }>('siteAlbums');
-        siteAlbums[`${choice.settings.serverUrl}|${new URL(choice.selection.pageUrl).hostname}`] = message.albumId;
-        await chrome.storage.local.set({ siteAlbums });
-      }
       if (message.type !== 'getAlbumChoices') await chrome.storage.session.remove(key);
-      return choice;
+      return current;
     });
     if (message.type === 'getAlbumChoices') {
       respond({ ok: true, albums: await new Immich(choice.settings).connect() });
     } else if (message.type === 'saveToAlbum') {
+      await rememberSiteAlbum(choice.settings.serverUrl, choice.selection.pageUrl, message.albumId);
       await enqueue({
         ...choice,
         settings: { ...choice.settings, albumId: message.albumId },
