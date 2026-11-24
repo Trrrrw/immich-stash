@@ -34,9 +34,11 @@ An independent Chromium and Firefox extension, built with TypeScript, Manifest V
 
 Requires Chromium **120+** or Firefox **153+**.
 
-- Chrome: [Chrome Web Store](https://chromewebstore.google.com/detail/immich-stash/ifeblafdaflkbgbofippkanpdhjjadki)
-- Edge: [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/immich-stash/edebaiigfmafcbdhejijkoilngbeoafd)
-- Firefox: [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/immich-stash/)
+<p>
+  <a href="https://chromewebstore.google.com/detail/immich-stash/ifeblafdaflkbgbofippkanpdhjjadki"><img src="docs/badges/chrome-web-store.png" height="40" alt="Get Immich Stash from the Chrome Web Store"></a>
+  <a href="https://microsoftedge.microsoft.com/addons/detail/immich-stash/edebaiigfmafcbdhejijkoilngbeoafd"><img src="docs/badges/microsoft-edge-add-ons.png" height="40" alt="Get Immich Stash from Microsoft Edge Add-ons"></a>
+  <a href="https://addons.mozilla.org/en-US/firefox/addon/immich-stash/"><img src="docs/badges/firefox-add-ons.png" height="40" alt="Get Immich Stash from Firefox Add-ons"></a>
+</p>
 
 ## Build and load locally
 

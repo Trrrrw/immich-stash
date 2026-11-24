@@ -34,9 +34,11 @@
 
 支持 Chromium **120+** 或 Firefox **153+**。
 
-- Chrome：[Chrome 应用商店](https://chromewebstore.google.com/detail/immich-stash/ifeblafdaflkbgbofippkanpdhjjadki)
-- Edge：[Microsoft Edge 加载项](https://microsoftedge.microsoft.com/addons/detail/immich-stash/edebaiigfmafcbdhejijkoilngbeoafd)
-- Firefox：[Firefox 附加组件](https://addons.mozilla.org/zh-CN/firefox/addon/immich-stash/)
+<p>
+  <a href="https://chromewebstore.google.com/detail/immich-stash/ifeblafdaflkbgbofippkanpdhjjadki"><img src="docs/badges/chrome-web-store.png" height="40" alt="从 Chrome 应用商店安装 Immich Stash"></a>
+  <a href="https://microsoftedge.microsoft.com/addons/detail/immich-stash/edebaiigfmafcbdhejijkoilngbeoafd"><img src="docs/badges/microsoft-edge-add-ons.png" height="40" alt="从 Microsoft Edge 加载项安装 Immich Stash"></a>
+  <a href="https://addons.mozilla.org/zh-CN/firefox/addon/immich-stash/"><img src="docs/badges/firefox-add-ons.png" height="40" alt="从 Firefox 附加组件安装 Immich Stash"></a>
+</p>
 
 ## 本地构建与加载
 
