@@ -74,6 +74,7 @@ test('closing the source tab during download still uploads and retains success i
           },
         },
       },
+      tabs: { onRemoved: { addListener: () => {} } },
       scripting: {
         executeScript: async (options: {
           target: unknown;

@@ -87,6 +87,21 @@ interface ToastTarget {
   documentId?: string;
 }
 
+const albumChoiceKey = (tabId: number) => `albumChoice:${tabId}`;
+let albumChoiceChanges: Promise<unknown> = Promise.resolve();
+function changeAlbumChoice<T>(operation: () => Promise<T>): Promise<T> {
+  // Serialize same-tab replacement and consumption, including shared site album updates.
+  const result = albumChoiceChanges.then(operation);
+  albumChoiceChanges = result.catch(() => {});
+  return result;
+}
+
+chrome.tabs.onRemoved.addListener((tabId) => {
+  void changeAlbumChoice(() =>
+    chrome.storage.session.remove(albumChoiceKey(tabId)),
+  ).catch(console.error);
+});
+
 async function feedback(result: ToastMessage, target?: ToastTarget): Promise<void> {
   if (!target) return;
   try {
@@ -121,36 +136,39 @@ async function chooseAlbum(
     selection,
     target,
   };
-  await chrome.storage.session.set({ albumChoice: choice });
-  try {
+  const key = albumChoiceKey(target.tabId);
+  await changeAlbumChoice(async () => {
     const { theme, siteAlbums = {} } = await chrome.storage.local.get<{
       siteAlbums?: Record<string, string>;
       theme?: 'system' | 'light' | 'dark';
     }>(['theme', 'siteAlbums']);
-    await chrome.scripting.executeScript({
-      target: { tabId: target.tabId, documentIds: [target.documentId!] },
-      func: renderAlbumPicker,
-      args: [
-        {
-          requestId: choice.id,
-          selectedAlbumId: siteAlbums[`${settings.serverUrl}|${new URL(selection.pageUrl).hostname}`] || '',
-          theme: theme || 'system',
-          labels: {
-            title: t('chooseAlbum'),
-            search: t('searchAlbums'),
-            library: t('libraryOnly'),
-            save: t('saveImage'),
-            cancel: t('cancel'),
-            loading: t('loadingAlbums'),
-            empty: t('noMatchingAlbums'),
+    await chrome.storage.session.set({ [key]: choice });
+    try {
+      await chrome.scripting.executeScript({
+        target: { tabId: target.tabId, documentIds: [target.documentId!] },
+        func: renderAlbumPicker,
+        args: [
+          {
+            requestId: choice.id,
+            selectedAlbumId: siteAlbums[`${settings.serverUrl}|${new URL(selection.pageUrl).hostname}`] || '',
+            theme: theme || 'system',
+            labels: {
+              title: t('chooseAlbum'),
+              search: t('searchAlbums'),
+              library: t('libraryOnly'),
+              save: t('saveImage'),
+              cancel: t('cancel'),
+              loading: t('loadingAlbums'),
+              empty: t('noMatchingAlbums'),
+            },
           },
-        },
-      ],
-    });
-  } catch (error) {
-    await chrome.storage.session.remove('albumChoice');
-    throw error;
-  }
+        ],
+      });
+    } catch (error) {
+      await chrome.storage.session.remove(key);
+      throw error;
+    }
+  });
 }
 
 async function run(selection: ImageSelection, tabId?: number, documentId?: string): Promise<void> {
@@ -194,45 +212,36 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
   )
     return;
   void (async () => {
-    const { albumChoice } = await chrome.storage.session.get<{
-      albumChoice?: AlbumChoice;
-    }>('albumChoice');
-    if (
-      !albumChoice ||
-      albumChoice.id !== message.requestId ||
-      !albumChoice.target ||
-      sender.tab?.id !== albumChoice.target.tabId ||
-      sender.documentId !== albumChoice.target.documentId
-    ) {
-      respond({ ok: false, error: t('choiceExpired') });
-      return;
-    }
+    const tabId = sender.tab?.id;
+    if (tabId === undefined) throw new Error(t('choiceExpired'));
+    const key = albumChoiceKey(tabId);
+    const choice = await changeAlbumChoice(async () => {
+      const { [key]: choice } = await chrome.storage.session.get<
+        Record<string, AlbumChoice | undefined>
+      >(key);
+      if (
+        !choice?.target ||
+        choice.id !== message.requestId ||
+        sender.documentId !== choice.target.documentId
+      ) throw new Error(t('choiceExpired'));
+
+      if (message.type === 'saveToAlbum') {
+        const { siteAlbums = {} } = await chrome.storage.local.get<{ siteAlbums?: Record<string, string> }>('siteAlbums');
+        siteAlbums[`${choice.settings.serverUrl}|${new URL(choice.selection.pageUrl).hostname}`] = message.albumId;
+        await chrome.storage.local.set({ siteAlbums });
+      }
+      if (message.type !== 'getAlbumChoices') await chrome.storage.session.remove(key);
+      return choice;
+    });
     if (message.type === 'getAlbumChoices') {
-      respond({
-        ok: true,
-        albums: await new Immich(albumChoice.settings).connect(),
-      });
-      return;
-    }
-    if (message.type === 'cancelAlbumChoice') {
-      await chrome.storage.session.remove('albumChoice');
-      respond({ ok: true });
-      return;
-    }
-    try {
-      await chrome.storage.session.remove('albumChoice');
-      const { siteAlbums = {} } = await chrome.storage.local.get<{ siteAlbums?: Record<string, string> }>('siteAlbums');
-      siteAlbums[`${albumChoice.settings.serverUrl}|${new URL(albumChoice.selection.pageUrl).hostname}`] = message.albumId;
-      await chrome.storage.local.set({ siteAlbums });
+      respond({ ok: true, albums: await new Immich(choice.settings).connect() });
+    } else if (message.type === 'saveToAlbum') {
       await enqueue({
-        settings: { ...albumChoice.settings, albumId: message.albumId },
-        selection: albumChoice.selection,
-        target: albumChoice.target,
+        ...choice,
+        settings: { ...choice.settings, albumId: message.albumId },
       });
       respond({ ok: true });
-    } catch (error) {
-      respond({ ok: false, error: errorMessage(error) });
-    }
+    } else respond({ ok: true });
   })().catch((error) => respond({ ok: false, error: errorMessage(error) }));
   return true;
 });

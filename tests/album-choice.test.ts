@@ -1,12 +1,9 @@
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
-import { renderSaveToast } from '../src/toast.ts';
-import type { AlbumChoice } from '../src/save.ts';
-import { renderAlbumPicker } from '../src/album-picker.ts';
+import { renderAlbumPicker, type PickerOptions } from '../src/album-picker.ts';
 
-// Exercise in-page cancellation, worker restart, and album confirmation.
 test(
-  'ask-every-time waits for a confirmed album, survives worker state loss, and cancels without uploading',
+  'ask-every-time keeps pending requests independent across tabs and a worker restart',
   { timeout: 2000 },
   async () => {
     const previousChrome = globalThis.chrome;
@@ -19,9 +16,10 @@ test(
       sender: chrome.runtime.MessageSender,
       respond: (value: unknown) => void,
     ) => unknown;
-    const session: Record<string, any> = {};
+    let closeTab!: (tabId: number) => void;
+    const session: Record<string, unknown> = {};
     const local: Record<string, any> = {};
-    const pickers: { target: unknown; options: any }[] = [];
+    const pickers: { target: chrome.scripting.InjectionTarget; options: PickerOptions }[] = [];
     const requests: string[] = [];
     const settings = {
       serverUrl: 'https://immich.test',
@@ -31,27 +29,25 @@ test(
     };
     let opened!: () => void;
     let saved!: () => void;
-    let completed = new Promise<void>((resolve) => {
-      opened = resolve;
-    });
+
     Object.assign(globalThis, {
       chrome: {
         alarms: { create: async () => {}, clear: async () => true, onAlarm: { addListener: () => {} } },
         i18n: previousChrome.i18n,
         storage: {
-        onChanged: { addListener: () => {} },
+          onChanged: { addListener: () => {} },
           local: {
             setAccessLevel: async () => {},
             get: async () => ({ settings, ...local }),
             set: async (data: Record<string, any>) => {
               Object.assign(local, structuredClone(data));
-              if (data.saveTasks?.at(-1)?.state === 'success') saved?.();
+              if (data.saveTasks) saved?.();
             },
           },
           session: {
-            get: async () => session,
+            get: async () => structuredClone(session),
             set: async (data: Record<string, unknown>) => {
-              Object.assign(session, data);
+              Object.assign(session, structuredClone(data));
             },
             remove: async (key: string) => {
               delete session[key];
@@ -67,6 +63,7 @@ test(
             },
           },
         },
+        tabs: { onRemoved: { addListener: (fn: typeof closeTab) => { closeTab = fn; } } },
         contextMenus: {
           onClicked: {
             addListener: (fn: typeof click) => {
@@ -77,8 +74,8 @@ test(
         scripting: {
           executeScript: async (options: {
             func: unknown;
-            args: any[];
-            target: unknown;
+            args: [PickerOptions];
+            target: chrome.scripting.InjectionTarget;
           }) => {
             if (options.func === renderAlbumPicker) {
               pickers.push({
@@ -87,11 +84,7 @@ test(
               });
               opened();
             }
-            if (options.func === renderSaveToast) {
-
-              return [{ documentId: 'source-document' }];
-            }
-            return [{ documentId: 'source-document' }];
+            return [{ documentId: documentId(options.target.tabId) }];
           },
         },
       },
@@ -104,14 +97,17 @@ test(
         if (url.endsWith('/api-keys/me'))
           return Response.json({ permissions: ['all'] });
         if (url.endsWith('/api/albums'))
-          return Response.json([{ id: 'chosen', albumName: '收藏' }]);
-        if (url === 'https://img.test/a.png')
+          return Response.json([
+            { id: 'chosen', albumName: '收藏' },
+            { id: 'other', albumName: '其他' },
+          ]);
+        if (url === info.srcUrl || url === otherInfo.srcUrl)
           return new Response(
             new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10, 1]),
           );
         if (url === 'https://immich.test/api/assets')
           return Response.json({ id: 'asset', status: 'created' });
-        assert.equal(url, 'https://immich.test/api/albums/chosen/assets');
+        assert.match(url, /^https:\/\/immich\.test\/api\/albums\/(chosen|other)\/assets$/);
         assert.deepEqual(JSON.parse(String(init?.body)), { ids: ['asset'] });
         return Response.json([{ id: 'asset', success: true }]);
       },
@@ -122,153 +118,91 @@ test(
       pageUrl: 'https://page.test',
       editable: false,
     };
+    const otherInfo = { ...info, srcUrl: 'https://img.test/b.png', pageUrl: 'https://other.test' };
+    const documentId = (tabId: number) => `document-${tabId}`;
+    async function open(tabId: number, source = info) {
+      const opening = new Promise<void>((resolve) => { opened = resolve; });
+      click(source, { id: tabId } as chrome.tabs.Tab);
+      await opening;
+      return pickers.at(-1)!;
+    }
+    function send(data: object, tabId: number, docId = documentId(tabId)): Promise<unknown> {
+      return new Promise((resolve) => {
+        message(data, { tab: { id: tabId }, documentId: docId } as chrome.runtime.MessageSender, resolve);
+      });
+    }
+    function waitForSaves(count: number): Promise<void> {
+      return new Promise((resolve) => {
+        saved = () => {
+          if (local.saveTasks.filter((task: { state: string }) => task.state === 'success').length === count)
+            resolve();
+        };
+      });
+    }
+    const expired = { ok: false, error: '本次保存已取消，请重新右键保存图片' };
+
     try {
       await import('../src/background.ts');
-      click(info, { id: 42 } as chrome.tabs.Tab);
-      // Let the context-menu async handler reach the chooser.
-      await completed;
-      await new Promise((resolve) => setImmediate(resolve));
-      assert.deepEqual(pickers[0].target, {
-        tabId: 42,
-        documentIds: ['source-document'],
-      });
-      assert.equal(pickers[0].options.labels.title, '选择相册');
-      assert.equal(
-        JSON.stringify(pickers[0].options).includes('apiKey'),
-        false,
-      );
+      const first = await open(42);
+      const other = await open(43, otherInfo);
+      assert.deepEqual(first.target, { tabId: 42, documentIds: [documentId(42)] });
+      assert.equal(first.options.labels.title, '选择相册');
+      assert.equal(JSON.stringify(first.options).includes('apiKey'), false);
       assert.deepEqual(requests, []);
-      const first = await chrome.storage.session.get<{
-        albumChoice: AlbumChoice;
-      }>('albumChoice');
-      const available = await new Promise<unknown>((resolve) => {
-        message(
-          { type: 'getAlbumChoices', requestId: first.albumChoice.id },
-          {
-            tab: { id: 42 },
-            documentId: 'source-document',
-          } as chrome.runtime.MessageSender,
-          resolve,
-        );
-      });
-      assert.deepEqual(available, {
+      const list = { type: 'getAlbumChoices', requestId: first.options.requestId };
+      assert.deepEqual(await send(list, 42), {
         ok: true,
-        albums: [{ id: 'chosen', albumName: '收藏' }],
+        albums: [{ id: 'chosen', albumName: '收藏' }, { id: 'other', albumName: '其他' }],
       });
-      assert.deepEqual(requests, [
+      assert.deepEqual(requests.splice(0), [
         'https://immich.test/api/api-keys/me',
         'https://immich.test/api/albums',
       ]);
-      requests.length = 0;
-
-      await new Promise<unknown>((resolve) => {
-        message(
-          { type: 'cancelAlbumChoice', requestId: first.albumChoice.id },
-          {
-            tab: { id: 42 },
-            documentId: 'source-document',
-          } as chrome.runtime.MessageSender,
-          resolve,
-        );
-      });
-      assert.equal(session.albumChoice, undefined);
+      assert.deepEqual(await send({ ...list, type: 'cancelAlbumChoice' }, 42), { ok: true });
+      assert.deepEqual(await send(list, 42), expired);
       assert.deepEqual(requests, []);
 
-      completed = new Promise<void>((resolve) => {
-        opened = resolve;
-      });
-      click(info, { id: 42 } as chrome.tabs.Tab);
-      await completed;
-      await new Promise((resolve) => setImmediate(resolve));
-      const { albumChoice: pending } = await chrome.storage.session.get<{
-        albumChoice: AlbumChoice;
-      }>('albumChoice');
+      const { options: pending } = await open(42);
       await import(`../src/background.ts?restart=${Date.now()}`);
-      assert.equal(pending.selection.srcUrl, info.srcUrl);
-      const staleReply = new Promise<unknown>((resolve) => {
-        message(
-          { type: 'saveToAlbum', requestId: 'stale', albumId: 'chosen' },
-          {
-            tab: { id: 42 },
-            documentId: 'source-document',
-          } as chrome.runtime.MessageSender,
-          resolve,
-        );
-      });
-      assert.equal(((await staleReply) as { ok: boolean }).ok, false);
+      const confirm = { type: 'saveToAlbum', requestId: pending.requestId, albumId: 'chosen' };
+      assert.deepEqual(await send({ ...confirm, requestId: first.options.requestId }, 42), expired);
+      assert.deepEqual(await send(confirm, 42, 'old-document'), expired);
+      assert.deepEqual(await send(confirm, 43, documentId(42)), expired);
       assert.deepEqual(requests, []);
 
-      // A different document cannot confirm this page's chooser request.
-      let rejectedReply: unknown;
-      message(
-        { type: 'saveToAlbum', requestId: pending.id, albumId: 'chosen' },
-        {
-          tab: { id: 42 },
-          documentId: 'different-document',
-        } as chrome.runtime.MessageSender,
-        (v) => {
-          rejectedReply = v;
-        },
-      );
-      await new Promise((resolve) => setImmediate(resolve));
-      assert.equal((rejectedReply as { ok: boolean }).ok, false);
-      assert.deepEqual(requests, []);
-
-      const finished = new Promise<void>((resolve) => {
-        saved = resolve;
-      });
-      const reply = new Promise<any>((resolve) => {
-        message(
-          { type: 'saveToAlbum', requestId: pending.id, albumId: 'chosen' },
-          {
-            tab: { id: 42 },
-            documentId: 'source-document',
-          } as chrome.runtime.MessageSender,
-          resolve,
-        );
-      });
-      assert.deepEqual(await reply, { ok: true });
-      await finished;
-      await new Promise((resolve) => setImmediate(resolve));
-      assert.equal(session.albumChoice, undefined);
-      assert.equal(settings.albumId, '$ask');
-      assert.equal(local.saveTasks[0].state, 'success');
-      assert.deepEqual(requests, [
-        'https://img.test/a.png',
+      const bothSaved = waitForSaves(2);
+      assert.deepEqual(await Promise.all([
+        send(confirm, 42),
+        send({ ...confirm, requestId: other.options.requestId, albumId: 'other' }, 43),
+        send(confirm, 42),
+      ]), [{ ok: true }, { ok: true }, expired]);
+      await bothSaved;
+      assert.deepEqual(requests.splice(0), [
+        info.srcUrl,
         'https://immich.test/api/assets',
         'https://immich.test/api/albums/chosen/assets',
+        otherInfo.srcUrl,
+        'https://immich.test/api/assets',
+        'https://immich.test/api/albums/other/assets',
       ]);
-      requests.length = 0;
-      completed = new Promise<void>((resolve) => {
-        opened = resolve;
-      });
-      click(info, { id: 42 } as chrome.tabs.Tab);
-      await completed;
-      await new Promise((resolve) => setImmediate(resolve));
-      assert.equal(pickers.at(-1)!.options.selectedAlbumId, 'chosen');
-      const next = await chrome.storage.session.get<{
-        albumChoice: AlbumChoice;
-      }>('albumChoice');
-      const librarySaved = new Promise<void>((resolve) => {
-        saved = resolve;
-      });
-      await new Promise<unknown>((resolve) => {
-        message(
-          { type: 'saveToAlbum', requestId: next.albumChoice.id, albumId: '' },
-          {
-            tab: { id: 42 },
-            documentId: 'source-document',
-          } as chrome.runtime.MessageSender,
-          resolve,
-        );
-      });
+      assert.deepEqual(session, {});
+
+      const reopened = await open(42);
+      const otherReopened = await open(43, otherInfo);
+      assert.equal(reopened.options.selectedAlbumId, 'chosen');
+      assert.equal(otherReopened.options.selectedAlbumId, 'other');
+
+      const replacement = await open(42);
+      assert.deepEqual(await send({ ...list, requestId: reopened.options.requestId }, 42), expired);
+      closeTab(43);
+      assert.deepEqual(await send({ ...list, requestId: otherReopened.options.requestId }, 43), expired);
+      const librarySaved = waitForSaves(3);
+      assert.deepEqual(await send({ ...confirm, requestId: replacement.options.requestId, albumId: '' }, 42), { ok: true });
       await librarySaved;
       await new Promise((resolve) => setImmediate(resolve));
-      assert.deepEqual(requests, [
-        'https://img.test/a.png',
-        'https://immich.test/api/assets',
-      ]);
+      assert.deepEqual(requests, [info.srcUrl, 'https://immich.test/api/assets']);
       assert.equal(settings.albumId, '$ask');
+      assert.deepEqual(session, {});
     } finally {
       mock.restoreAll();
       Object.assign(globalThis, { chrome: previousChrome });
