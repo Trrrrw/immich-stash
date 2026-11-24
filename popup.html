@@ -7,226 +7,456 @@
     <link rel="stylesheet" href="/src/popup.css" />
   </head>
   <body>
-    <header>
-      <button
-        id="back"
-        class="icon-button"
-        type="button"
-        aria-label="Back to home"
-        data-i18n-aria="backHome"
-        title="Back to home"
-        data-i18n-title="backHome"
-        hidden
-      >
-        <svg
-          width="20"
-          height="20"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.6"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
+    <header class="topbar">
+      <div class="topbar-left">
+        <button
+          id="back"
+          class="icon-button"
+          type="button"
+          aria-label="Back"
+          data-i18n-aria="backHome"
+          title="Back"
+          data-i18n-title="backHome"
+          hidden
         >
-          <path d="M19 12H5m7 7-7-7 7-7" />
-        </svg>
-      </button>
-      <img
-        src="/icons/immich-logo.svg"
-        width="28"
-        height="28"
-        alt=""
-        draggable="false"
-      />
-      <h1 id="header-title">Immich Stash</h1>
-      <button
-        id="theme"
-        class="icon-button theme-button"
-        type="button"
-        aria-label="Appearance: System"
-        title="Appearance: System"
-      >
-        <svg
-          data-mode="system"
-          width="20"
-          height="20"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.6"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M15 18l-6-6 6-6" />
+          </svg>
+        </button>
+        <img
+          id="brand-logo"
+          src="/icons/immich-logo.svg"
+          width="24"
+          height="24"
+          alt=""
+          draggable="false"
+        />
+        <h1 id="header-title">Immich Stash</h1>
+      </div>
+
+      <div class="topbar-right">
+        <span id="connection" class="save-pill" role="status" aria-live="polite" hidden></span>
+        <button
+          id="clear-tasks"
+          class="text-button header-action"
+          type="button"
+          data-i18n="clearCompleted"
+          hidden
         >
-          <circle cx="12" cy="12" r="6" />
-          <path
-            d="M12 1v2m0 18v2M1 12h2m18 0h2M4.2 4.2l1.4 1.4m12.8 12.8 1.4 1.4M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"
-          />
-          <path d="m9.7 14.6 2.3-5.4 2.3 5.4m-3.9-1.5h3.2" stroke-width="1.2" />
-        </svg>
-        <svg
-          data-mode="light"
-          width="20"
-          height="20"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.6"
-          stroke-linecap="round"
-          aria-hidden="true"
+          Clear finished
+        </button>
+        <button
+          id="theme"
+          class="icon-button theme-button"
+          type="button"
+          aria-label="Theme: System"
+          title="Theme: System"
         >
-          <circle cx="12" cy="12" r="4" />
-          <path
-            d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"
-          />
-        </svg>
-        <svg
-          data-mode="dark"
-          width="20"
-          height="20"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.6"
-          stroke-linejoin="round"
-          aria-hidden="true"
+          <svg
+            data-mode="system"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="3" y="4" width="18" height="12" rx="2" />
+            <path d="M8 20h8M12 16v4" />
+          </svg>
+          <svg
+            data-mode="light"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="4" />
+            <path
+              d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"
+            />
+          </svg>
+          <svg
+            data-mode="dark"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
+          </svg>
+        </button>
+        <button
+          id="open-settings"
+          class="icon-button"
+          type="button"
+          aria-label="Settings"
+          data-i18n-aria="settings"
+          title="Settings"
+          data-i18n-title="settings"
+          hidden
         >
-          <path d="M20.5 14A8.7 8.7 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z" />
-        </svg>
-      </button>
-      <button
-        id="open-settings"
-        class="icon-button"
-        type="button"
-        aria-label="Settings"
-        data-i18n-aria="settings"
-        title="Settings"
-        data-i18n-title="settings"
-        hidden
-      >
-        <svg
-          width="20"
-          height="20"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.6"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <path
-            d="m9.5 3-.7 2.3-2 .9-2.2-.5-2.1 3.6L4 11v2l-1.5 1.7 2.1 3.6 2.2-.5 2 .9.7 2.3h5l.7-2.3 2-.9 2.2.5 2.1-3.6L20 13v-2l1.5-1.7-2.1-3.6-2.2.5-2-.9L14.5 3Z"
-          />
-          <circle cx="12" cy="12" r="3" />
-        </svg>
-      </button>
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="3" />
+            <path
+              d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"
+            />
+          </svg>
+        </button>
+      </div>
     </header>
+
     <main>
       <section id="home" hidden aria-label="Home" data-i18n-aria="home">
-        <div class="home-cards">
-          <div class="info-card server-card">
-            <span class="metric-label"
-              ><span
-                id="server-status"
-                class="status-dot"
-                data-state="checking"
-                role="img"
-              ></span
-              ><span data-i18n="serverVersion">Immich version</span></span
-            >
-            <strong id="server-version">—</strong
-            ><small id="version-detail"></small>
+        <a
+          id="server-banner"
+          class="server-banner"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-i18n-title="openImmich"
+        >
+          <span
+            id="server-status"
+            class="status-dot"
+            data-state="checking"
+            role="img"
+          ></span>
+          <span class="server-identity">
+            <strong id="server-host">—</strong>
+            <span id="server-version" class="version-chip">—</span>
+          </span>
+          <svg
+            class="external-icon"
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+            <path d="M15 3h6v6" />
+            <path d="M10 14 21 3" />
+          </svg>
+        </a>
+
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <span class="metric-label" data-i18n="photos">Photos</span>
+            <strong id="photo-count">—</strong>
+            <small id="photo-detail"></small>
           </div>
-          <div class="info-card">
-            <span data-i18n="photos">My photos</span
-            ><strong id="photo-count">—</strong
-            ><small id="photo-detail"></small>
+          <div class="metric-card">
+            <span class="metric-label" data-i18n="storageUsed">Storage</span>
+            <strong id="storage-used">—</strong>
+            <small id="storage-detail"></small>
           </div>
-          <div class="info-card">
-            <span data-i18n="storageUsed">Storage used</span
-            ><strong id="storage-used">—</strong
-            ><small id="storage-detail"></small>
-          </div>
-          <div class="info-card">
-            <span data-i18n="albums">Albums</span
-            ><strong id="album-count">—</strong><small id="destination"></small>
+          <div class="metric-card">
+            <span class="metric-label" data-i18n="albums">Albums</span>
+            <strong id="album-count">—</strong>
+            <small id="album-detail"></small>
           </div>
         </div>
-        <button id="open-tasks" class="tasks-entry" type="button">
-          <span data-i18n="pendingTasks">In progress</span>
-          <span class="tasks-entry-count"><strong id="pending-count" aria-live="polite">0</strong><span aria-hidden="true">›</span></span>
-        </button>
-        <p class="usage" data-i18n="usage">
-          Right-click an image → Save to Immich
-        </p>
+
+        <div class="action-group">
+          <button id="open-destination" class="action-row" type="button">
+            <span class="action-row-main">
+              <svg
+                class="row-icon"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="3" y="4" width="18" height="16" rx="2.5" />
+                <path d="m3 15 5-5 4 4 3-3 6 6" />
+                <circle cx="15.5" cy="8.5" r="1.2" />
+              </svg>
+              <span data-i18n="destination">Destination</span>
+            </span>
+            <span class="action-row-trail">
+              <span id="destination" class="row-value">—</span>
+              <svg
+                class="chevron"
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m9 18 6-6-6-6" />
+              </svg>
+            </span>
+          </button>
+
+          <button id="open-tasks" class="action-row" type="button">
+            <span class="action-row-main">
+              <svg
+                class="row-icon"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 3v12m0 0-4-4m4 4 4-4" />
+                <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+              </svg>
+              <span data-i18n="pendingTasks">Save queue</span>
+            </span>
+            <span class="action-row-trail">
+              <span id="queue-badge" class="queue-badge" data-tone="idle" aria-live="polite"></span>
+              <svg
+                class="chevron"
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m9 18 6-6-6-6" />
+              </svg>
+            </span>
+          </button>
+        </div>
       </section>
+
       <section id="activity" aria-labelledby="header-title" hidden>
-        <div class="tasks-header">
-          <button id="clear-tasks" class="text-button" type="button" data-i18n="clearCompleted">Clear finished</button>
-        </div>
         <p id="task-summary" class="sr-only" role="status" aria-live="polite"></p>
         <ul id="save-tasks" aria-labelledby="header-title"></ul>
       </section>
-      <form id="settings">
-        <div class="section-title">
+
+      <form id="settings" novalidate>
+        <div id="setup-hero" class="setup-hero">
+          <img
+            src="/icons/immich-logo.svg"
+            width="42"
+            height="42"
+            alt=""
+            draggable="false"
+          />
           <h2 id="view-title" data-i18n="connectTitle">Connect to Immich</h2>
+          <p class="setup-tagline" data-i18n="setupTagline">
+            Save web images straight to your Immich library
+          </p>
         </div>
-        <label for="server" data-i18n="serverUrl">Server URL</label>
-        <input
-          id="server"
-          name="server"
-          type="url"
-          placeholder="https://immich.example.com"
-          autocomplete="url"
-          required
-        />
-        <label for="key" data-i18n="apiKey">API Key</label>
-        <input
-          id="key"
-          name="key"
-          type="password"
-          placeholder="Enter your Immich API Key"
-          data-i18n-placeholder="keyPlaceholder"
-          autocomplete="off"
-          spellcheck="false"
-          required
-        />
-        <div id="preferences" hidden>
-          <label for="album" data-i18n="defaultAlbum">Default album</label>
-          <select id="album" name="album">
-            <option value="" data-i18n="libraryOnly">
-              Save to library only
-            </option>
-          </select>
-          <label class="checkbox"
-            ><input id="source" type="checkbox" /><span data-i18n="sourceOption"
-              >Record source links in the description</span
-            ></label
-          >
-          <label for="task-retention" data-i18n="taskRetention">Keep finished records for</label>
-          <select id="task-retention" name="task-retention">
-            <option value="1" data-i18n="retentionHour">1 hour</option>
-            <option value="24" data-i18n="retentionDay">1 day</option>
-            <option value="168" data-i18n="retentionWeek">7 days</option>
-            <option value="720" data-i18n="retentionMonth">30 days</option>
-            <option value="0" data-i18n="retentionForever">Forever</option>
-          </select>
+
+        <div class="field-group">
+          <h3 class="group-heading" data-i18n="serverSection">Server</h3>
+          <div class="field-card">
+            <div class="field">
+              <label for="server" data-i18n="serverUrl">Server URL</label>
+              <input
+                id="server"
+                name="server"
+                type="url"
+                placeholder="https://immich.example.com"
+                autocomplete="url"
+                required
+              />
+            </div>
+            <div class="field">
+              <label for="key" data-i18n="apiKey">API key</label>
+              <div class="secret-input">
+                <input
+                  id="key"
+                  name="key"
+                  type="password"
+                  placeholder="Paste your Immich API key"
+                  data-i18n-placeholder="keyPlaceholder"
+                  autocomplete="off"
+                  spellcheck="false"
+                  required
+                />
+                <button
+                  id="toggle-key"
+                  class="input-toggle"
+                  type="button"
+                  aria-label="Show API key"
+                  data-i18n-aria="showApiKey"
+                  title="Show API key"
+                  data-i18n-title="showApiKey"
+                >
+                  <svg
+                    class="eye-open"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                  <svg
+                    class="eye-closed"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M17.94 17.94A10.1 10.1 0 0 1 12 19c-6.5 0-10-7-10-7a18.5 18.5 0 0 1 5.06-5.94" />
+                    <path d="M9.9 4.24A9.1 9.1 0 0 1 12 5c6.5 0 10 7 10 7a18.5 18.5 0 0 1-2.16 3.19" />
+                    <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24" />
+                    <path d="M1 1l22 22" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
-        <button id="save" type="submit" data-i18n="connect">Connect</button>
-        <p id="connection" class="sr-only" role="status"></p>
+
+        <div id="preferences" class="field-group" hidden>
+          <h3 class="group-heading" data-i18n="preferencesSection">Preferences</h3>
+          <div class="field-card">
+            <div class="field">
+              <label for="album" data-i18n="defaultAlbum">Default destination</label>
+              <div class="select-wrap">
+                <select id="album" name="album">
+                  <option value="" data-i18n="libraryOnly">Library only</option>
+                </select>
+                <svg
+                  class="select-chevron"
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="task-retention" data-i18n="taskRetention">Keep history for</label>
+              <div class="select-wrap">
+                <select id="task-retention" name="task-retention">
+                  <option value="1" data-i18n="retentionHour">1 hour</option>
+                  <option value="24" data-i18n="retentionDay">1 day</option>
+                  <option value="168" data-i18n="retentionWeek">7 days</option>
+                  <option value="720" data-i18n="retentionMonth">30 days</option>
+                  <option value="0" data-i18n="retentionForever">Forever</option>
+                </select>
+                <svg
+                  class="select-chevron"
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </div>
+            </div>
+
+            <label class="switch-row">
+              <span data-i18n="sourceOption">Save source URL in description</span>
+              <input id="source" class="switch-input" type="checkbox" />
+              <span class="switch-track" aria-hidden="true"></span>
+            </label>
+          </div>
+        </div>
+
+        <button id="save" class="primary-button" type="submit" data-i18n="connect">
+          Connect
+        </button>
       </form>
-      <p id="form-status" role="status" aria-live="polite"></p>
-      <footer id="footer" hidden>
-        <div id="footer-links">
-          <a href="https://github.com/Trrrrw/immich-stash" target="_blank" rel="noopener noreferrer">GitHub</a>
-          <span aria-hidden="true">·</span>
-          <a href="https://github.com/Trrrrw/immich-stash/issues" target="_blank" rel="noopener noreferrer" data-i18n="feedback">Feedback</a>
-        </div>
-        <span id="app-version" hidden></span>
-      </footer>
+
+      <p id="form-status" class="status-banner" role="status" aria-live="polite"></p>
     </main>
+
+    <footer id="footer">
+      <div id="footer-links">
+        <a
+          href="https://github.com/Trrrrw/immich-stash"
+          target="_blank"
+          rel="noopener noreferrer"
+          >GitHub</a
+        >
+        <span class="dot-sep" aria-hidden="true">·</span>
+        <a
+          href="https://github.com/Trrrrw/immich-stash/issues"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-i18n="feedback"
+          >Feedback</a
+        >
+      </div>
+      <span id="app-version"></span>
+    </footer>
     <script type="module" src="/src/popup.ts"></script>
   </body>
 </html>

@@ -37,6 +37,7 @@ interface SetupDraft {
   serverUrl: string;
   apiKey: string;
 }
+
 const theme = document.querySelector<HTMLButtonElement>('#theme')!;
 const themes: Theme[] = ['system', 'light', 'dark'];
 const themeNames = {
@@ -46,13 +47,20 @@ const themeNames = {
 };
 let selectedTheme: Theme = 'system';
 const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+
 const form = document.querySelector<HTMLFormElement>('#settings')!;
 const home = document.querySelector<HTMLElement>('#home')!;
+const activity = document.querySelector<HTMLElement>('#activity')!;
 const back = document.querySelector<HTMLButtonElement>('#back')!;
-const openSettings =
-  document.querySelector<HTMLButtonElement>('#open-settings')!;
+const openSettings = document.querySelector<HTMLButtonElement>('#open-settings')!;
+const openDestination = document.querySelector<HTMLButtonElement>('#open-destination')!;
+const openTasks = document.querySelector<HTMLButtonElement>('#open-tasks')!;
+const clearTasks = document.querySelector<HTMLButtonElement>('#clear-tasks')!;
+const serverBanner = document.querySelector<HTMLAnchorElement>('#server-banner')!;
+const serverHost = document.querySelector<HTMLElement>('#server-host')!;
 const server = document.querySelector<HTMLInputElement>('#server')!;
 const key = document.querySelector<HTMLInputElement>('#key')!;
+const toggleKey = document.querySelector<HTMLButtonElement>('#toggle-key')!;
 const album = document.querySelector<HTMLSelectElement>('#album')!;
 const source = document.querySelector<HTMLInputElement>('#source')!;
 const retention = document.querySelector<HTMLSelectElement>('#task-retention')!;
@@ -60,6 +68,8 @@ const connection = document.querySelector<HTMLElement>('#connection')!;
 const serverStatus = document.querySelector<HTMLElement>('#server-status')!;
 const status = document.querySelector<HTMLElement>('#form-status')!;
 const save = document.querySelector<HTMLButtonElement>('#save')!;
+const footer = document.querySelector<HTMLElement>('#footer')!;
+
 let view: View = 'setup';
 let savedSettings: Settings | undefined;
 let albums: Album[] = [];
@@ -89,32 +99,48 @@ theme.addEventListener('click', () => {
   void chrome.storage.local.set({ theme: selectedTheme }).catch(showError);
 });
 
+function setKeyVisible(visible: boolean): void {
+  key.type = visible ? 'text' : 'password';
+  toggleKey.dataset.visible = String(visible);
+  const label = t(visible ? 'hideApiKey' : 'showApiKey');
+  toggleKey.setAttribute('aria-label', label);
+  toggleKey.title = label;
+}
+toggleKey.addEventListener('click', () => setKeyVisible(key.type === 'password'));
+
+function setConnectionPill(text: string, tone: 'neutral' | 'success' | 'error' = 'neutral'): void {
+  connection.textContent = text;
+  connection.dataset.tone = tone;
+}
+
 function showError(error: unknown): void {
   status.textContent = errorMessage(error);
   status.dataset.state = 'error';
+}
+
+function clearStatus(): void {
+  status.textContent = '';
+  delete status.dataset.state;
 }
 
 function setView(next: View): void {
   view = next;
   document.documentElement.dataset.view = next;
   form.hidden = next !== 'settings' && next !== 'setup';
-  document.querySelector<HTMLElement>('#activity')!.hidden = next !== 'tasks';
-  connection.hidden = next === 'setup';
+  activity.hidden = next !== 'tasks';
   home.hidden = next !== 'home';
-  document.querySelector<HTMLElement>('#preferences')!.hidden =
-    next !== 'settings';
+  document.querySelector<HTMLElement>('#preferences')!.hidden = next !== 'settings';
   back.hidden = next !== 'settings' && next !== 'tasks';
   openSettings.hidden = next !== 'home';
+  clearTasks.hidden = next !== 'tasks';
+  connection.hidden = next !== 'settings';
+  theme.hidden = next !== 'home' && next !== 'setup';
+  save.hidden = next !== 'setup';
+  footer.hidden = next === 'tasks';
   document.querySelector<HTMLElement>('#header-title')!.textContent =
     next === 'settings' ? t('settings') : next === 'tasks' ? t('saveList') : 'Immich Stash';
-  document.querySelector<HTMLElement>('#footer-links')!.hidden =
-    next === 'settings';
-  document.querySelector<HTMLElement>('#app-version')!.hidden =
-    next !== 'settings';
-  save.hidden = next !== 'setup';
-  theme.hidden = next !== 'home';
-  document.querySelector<HTMLElement>('#footer')!.hidden = next === 'setup' || next === 'tasks';
-  status.textContent = '';
+  setKeyVisible(false);
+  clearStatus();
   void renderActivity();
 }
 
@@ -163,8 +189,22 @@ function formatBytes(bytes: number): string {
 
 function renderHome(): void {
   const number = new Intl.NumberFormat(chrome.i18n.getUILanguage());
-  document.querySelector<HTMLElement>('#server-version')!.textContent =
-    info?.version ? `v${info.version}` : '—';
+  if (savedSettings?.serverUrl) {
+    serverBanner.href = savedSettings.serverUrl;
+    try {
+      serverHost.textContent = new URL(savedSettings.serverUrl).host;
+    } catch {
+      serverHost.textContent = savedSettings.serverUrl;
+    }
+  }
+  const versionEl = document.querySelector<HTMLElement>('#server-version')!;
+  versionEl.textContent = info?.version
+    ? `v${info.version}`
+    : info?.errors.version
+      ? t('unavailable')
+      : '';
+  versionEl.title = info?.errors.version || '';
+
   document.querySelector<HTMLElement>('#photo-count')!.textContent =
     info?.images === undefined ? '—' : number.format(info.images);
   document.querySelector<HTMLElement>('#storage-used')!.textContent =
@@ -172,10 +212,7 @@ function renderHome(): void {
   document.querySelector<HTMLElement>('#album-count')!.textContent = info
     ? number.format(albums.length)
     : '—';
-  document.querySelector<HTMLElement>('#version-detail')!.textContent = info
-    ?.errors.version
-    ? t('unavailable')
-    : '';
+
   document.querySelector<HTMLElement>('#photo-detail')!.textContent =
     info?.videos === undefined
       ? info?.errors.assets
@@ -186,25 +223,26 @@ function renderHome(): void {
     info?.quota === undefined
       ? info?.errors.storage
         ? t('unavailable')
-        : t('currentAccount')
+        : ''
       : t('quotaDetail', formatBytes(info.quota));
+  document.querySelector<HTMLElement>('#album-detail')!.textContent = '';
+
   for (const [id, error] of [
-    ['server-version', info?.errors.version],
     ['photo-count', info?.errors.assets],
     ['storage-used', info?.errors.storage],
   ])
     document.getElementById(id!)!.title = error || '';
-  const destination =
+
+  const destinationLabel =
     savedSettings!.albumId === askAlbumId
-      ? t('askEveryTime')
+      ? t('chooseAlbumOnSave')
       : savedSettings!.albumId
         ? albums.find((a) => a.id === savedSettings!.albumId)?.albumName ||
           t('albumUnavailable')
         : t('library');
-  document.querySelector<HTMLElement>('#destination')!.textContent =
-    savedSettings!.albumId === askAlbumId
-      ? t('chooseAlbumOnSave')
-      : t('destinationDetail', destination);
+  const destinationEl = document.querySelector<HTMLElement>('#destination')!;
+  destinationEl.textContent = destinationLabel;
+  destinationEl.title = destinationLabel;
 }
 
 async function refreshServer(): Promise<void> {
@@ -221,7 +259,7 @@ async function refreshServer(): Promise<void> {
     info = fetchedInfo;
     renderHome();
     showAlbums(album.value);
-    if (view === 'home') status.textContent = '';
+    if (view === 'home') clearStatus();
     setServerState('connected');
   } catch (error) {
     if (savedSettings !== config) return;
@@ -239,31 +277,59 @@ async function taskAction(message: { type: string; id?: string }): Promise<void>
   const result = await chrome.runtime.sendMessage(message);
   if (!result?.ok) throw new Error(result?.error || t('invalidResponse'));
 }
+
 async function renderActivity(): Promise<void> {
   const revision = ++activityRevision;
   const { saveTasks = [] } = await chrome.storage.local.get<{ saveTasks?: SaveTask[] }>('saveTasks');
   if (revision !== activityRevision) return;
+
   const pending = saveTasks.filter(isPending).length;
-  document.querySelector<HTMLElement>('#pending-count')!.textContent = String(pending);
-  document.querySelector<HTMLButtonElement>('#open-tasks')!.setAttribute('aria-label', t('openSaveList', String(pending)));
+  const failed = saveTasks.filter((task) => task.state === 'error').length;
+  const badge = document.querySelector<HTMLElement>('#queue-badge')!;
+  if (pending > 0) {
+    badge.textContent = t('queueActive', String(pending));
+    badge.dataset.tone = 'active';
+  } else if (failed > 0) {
+    badge.textContent = t('queueFailed', String(failed));
+    badge.dataset.tone = 'error';
+  } else if (saveTasks.length > 0) {
+    badge.textContent = t('recordsCount', String(saveTasks.length));
+    badge.dataset.tone = 'idle';
+  } else {
+    badge.textContent = t('queueIdle');
+    badge.dataset.tone = 'idle';
+  }
+  openTasks.setAttribute('aria-label', t('openSaveList', String(pending)));
+
   if (view !== 'tasks') return;
-  renderTaskList(document.querySelector<HTMLElement>('#save-tasks')!, saveTasks, id => {
-    void taskAction({ type: 'retrySaveTask', id }).catch(error => { showError(error); void renderActivity(); });
+  renderTaskList(document.querySelector<HTMLElement>('#save-tasks')!, saveTasks, (id) => {
+    void taskAction({ type: 'retrySaveTask', id }).catch((error) => {
+      showError(error);
+      void renderActivity();
+    });
   });
-  document.querySelector<HTMLButtonElement>('#clear-tasks')!.disabled = !saveTasks.some(task => !isPending(task));
-  document.querySelector<HTMLElement>('#task-summary')!.textContent = t('taskSummary', [String(pending), String(saveTasks.length)]);
+  clearTasks.disabled = !saveTasks.some((task) => !isPending(task));
+  document.querySelector<HTMLElement>('#task-summary')!.textContent = t('taskSummary', [
+    String(pending),
+    String(saveTasks.length),
+  ]);
 }
-document.querySelector<HTMLButtonElement>('#clear-tasks')!.addEventListener('click', () => {
+
+clearTasks.addEventListener('click', () => {
   void taskAction({ type: 'clearSaveTasks' }).catch(showError);
 });
 
-document.querySelector<HTMLButtonElement>('#open-tasks')!.addEventListener('click', () => setView('tasks'));
+openTasks.addEventListener('click', () => setView('tasks'));
 
-openSettings.addEventListener('click', () => {
+function enterSettings(focusAlbum = false): void {
   fillSettings(savedSettings!);
-  connection.textContent = '';
+  setConnectionPill('');
   setView('settings');
-});
+  if (focusAlbum) album.focus();
+}
+
+openSettings.addEventListener('click', () => enterSettings(false));
+openDestination.addEventListener('click', () => enterSettings(true));
 back.addEventListener('click', () => setView('home'));
 
 function readSettings(): Settings {
@@ -276,23 +342,23 @@ function readSettings(): Settings {
 }
 
 function saveSettings(config: Settings, revision: number): void {
-  connection.textContent = t('saving');
+  setConnectionPill(t('saving'));
   pendingSave = (async () => {
     await chrome.storage.local.set({ settings: config });
     if (revision !== settingsRevision) return;
     savedSettings = config;
     renderHome();
     setServerState('checking');
-    connection.textContent = t('autoSaved');
+    setConnectionPill(t('autoSaved'), 'success');
   })();
   void pendingSave.catch((error) => {
-    connection.textContent = t('saveFailed');
+    setConnectionPill(t('saveFailed'), 'error');
     showError(error);
   });
 }
 
 form.addEventListener('input', (event) => {
-  status.textContent = '';
+  clearStatus();
   if (view === 'setup') {
     void chrome.storage.local
       .set({
@@ -310,11 +376,11 @@ form.addEventListener('input', (event) => {
   try {
     config = readSettings();
   } catch {
-    connection.textContent = t('completeAddress');
+    setConnectionPill(t('completeAddress'), 'error');
     return;
   }
   if (!config.apiKey) {
-    connection.textContent = t('enterKey');
+    setConnectionPill(t('enterKey'), 'error');
     return;
   }
   saveSettings(config, revision);
@@ -323,9 +389,10 @@ form.addEventListener('input', (event) => {
 form.addEventListener('change', (event) => {
   if (view !== 'settings') return;
   if (event.target === retention) {
-    void chrome.storage.local.set({ taskRetentionHours: Number(retention.value) }).then(() => {
-      connection.textContent = t('autoSaved');
-    }).catch(showError);
+    void chrome.storage.local
+      .set({ taskRetentionHours: Number(retention.value) })
+      .then(() => setConnectionPill(t('autoSaved'), 'success'))
+      .catch(showError);
     return;
   }
   let config: Settings;
@@ -350,14 +417,15 @@ form.addEventListener('change', (event) => {
     showAlbums(album.value);
     renderHome();
     setServerState('connected');
-    connection.textContent = t('autoSaved');
+    setConnectionPill(t('autoSaved'), 'success');
   })().catch((error) => {
     if (revision !== settingsRevision) return;
     setServerState('disconnected');
-    connection.textContent = t('disconnected');
+    setConnectionPill(t('disconnected'), 'error');
     showError(error);
   });
 });
+
 form.addEventListener('submit', (event) => {
   event.preventDefault();
   if (connecting || view !== 'setup') return;
@@ -379,14 +447,14 @@ form.addEventListener('submit', (event) => {
   }
   connecting = true;
   save.disabled = true;
+  save.textContent = t('checking');
   back.disabled = true;
   form
     .querySelectorAll<HTMLInputElement | HTMLSelectElement>('input, select')
     .forEach((input) => {
       input.disabled = true;
     });
-  connection.textContent = t('checking');
-  status.textContent = '';
+  clearStatus();
   void (async () => {
     const client = new Immich(config);
     const fetchedAlbums = await client.connect();
@@ -399,16 +467,15 @@ form.addEventListener('submit', (event) => {
     fillSettings(config);
     renderHome();
     setServerState('connected');
-    connection.textContent = t('connected');
     setView('home');
   })()
     .catch((error) => {
-      connection.textContent = t('disconnected');
       showError(error);
     })
     .finally(() => {
       connecting = false;
       save.disabled = false;
+      save.textContent = t('connect');
       back.disabled = false;
       form
         .querySelectorAll<HTMLInputElement | HTMLSelectElement>('input, select')
@@ -423,21 +490,27 @@ chrome.storage.onChanged.addListener((changes, area) => {
   void renderActivity();
   const before = (changes.saveTasks.oldValue || []) as SaveTask[];
   const after = (changes.saveTasks.newValue || []) as SaveTask[];
-  if (view === 'home' && after.some(task =>
-    ['success', 'duplicate', 'warning'].includes(task.state) &&
-    before.find(previous => previous.id === task.id)?.state !== task.state,
-  )) void refreshServer();
+  if (
+    view === 'home' &&
+    after.some(
+      (task) =>
+        ['success', 'duplicate', 'warning'].includes(task.state) &&
+        before.find((previous) => previous.id === task.id)?.state !== task.state,
+    )
+  )
+    void refreshServer();
 });
 
 async function init(): Promise<void> {
-  const [settings, retentionHours, { theme: storedTheme, setupDraft }] = await Promise.all([
-    getSettings(),
-    getTaskRetentionHours(),
-    chrome.storage.local.get<{ theme?: Theme; setupDraft?: SetupDraft }>([
-      'theme',
-      'setupDraft',
-    ]),
-  ]);
+  const [settings, retentionHours, { theme: storedTheme, setupDraft }] =
+    await Promise.all([
+      getSettings(),
+      getTaskRetentionHours(),
+      chrome.storage.local.get<{ theme?: Theme; setupDraft?: SetupDraft }>([
+        'theme',
+        'setupDraft',
+      ]),
+    ]);
   retention.value = String(retentionHours);
   selectedTheme = storedTheme || 'system';
   applyTheme();

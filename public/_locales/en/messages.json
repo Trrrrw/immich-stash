@@ -5,11 +5,17 @@
   "saveToImmich": {
     "message": "Save to Immich"
   },
+  "setupTagline": {
+    "message": "Save web images straight to your Immich library"
+  },
   "settings": {
     "message": "Settings"
   },
   "backHome": {
-    "message": "Back to home"
+    "message": "Back"
+  },
+  "close": {
+    "message": "Close"
   },
   "connectTitle": {
     "message": "Connect to Immich"
@@ -17,35 +23,53 @@
   "connect": {
     "message": "Connect"
   },
+  "serverSection": {
+    "message": "Server"
+  },
+  "preferencesSection": {
+    "message": "Preferences"
+  },
   "serverUrl": {
     "message": "Server URL"
   },
   "apiKey": {
-    "message": "API Key"
+    "message": "API key"
   },
   "keyPlaceholder": {
-    "message": "Enter your Immich API Key"
+    "message": "Paste your Immich API key"
+  },
+  "showApiKey": {
+    "message": "Show API key"
+  },
+  "hideApiKey": {
+    "message": "Hide API key"
+  },
+  "openImmich": {
+    "message": "Open Immich"
   },
   "defaultAlbum": {
-    "message": "Default album"
+    "message": "Default destination"
+  },
+  "destination": {
+    "message": "Destination"
   },
   "libraryOnly": {
-    "message": "Save to library only"
+    "message": "Library only"
   },
   "sourceOption": {
-    "message": "Record source links in the description"
+    "message": "Save source URL in description"
   },
   "library": {
     "message": "Library"
   },
   "albumUnavailable": {
-    "message": "Album unavailable; choose another in settings"
+    "message": "Album unavailable"
   },
   "noSaves": {
-    "message": "No save tasks yet"
+    "message": "No saves yet"
   },
   "usage": {
-    "message": "Right-click an image → Save to Immich"
+    "message": "Right-click any image → Save to Immich"
   },
   "feedback": {
     "message": "Feedback"
@@ -60,7 +84,7 @@
     "message": "Dark"
   },
   "themeButton": {
-    "message": "Appearance: $P1$. Switch to $P2$",
+    "message": "Theme: $P1$ (switch to $P2$)",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -74,34 +98,34 @@
     "message": "Connected"
   },
   "disconnected": {
-    "message": "Connection failed"
+    "message": "Disconnected"
   },
   "checking": {
-    "message": "Checking connection…"
+    "message": "Checking…"
   },
   "saving": {
     "message": "Saving…"
   },
   "autoSaved": {
-    "message": "Saved automatically"
+    "message": "Saved"
   },
   "saveFailed": {
-    "message": "Could not save settings"
+    "message": "Save failed"
   },
   "completeAddress": {
-    "message": "Complete the server address to save"
+    "message": "Enter a valid server URL"
   },
   "enterKey": {
-    "message": "Enter an API Key"
+    "message": "Enter an API key"
   },
   "configureFirst": {
-    "message": "Open the extension and configure Immich first"
+    "message": "Open Immich Stash and connect your server first"
   },
   "invalidServerUrl": {
-    "message": "Use an HTTP(S) server URL without credentials, query parameters or fragments"
+    "message": "Use an HTTP or HTTPS URL without credentials, query parameters, or fragments"
   },
   "invalidKey": {
-    "message": "Invalid API Key"
+    "message": "Invalid API key"
   },
   "accessDenied": {
     "message": "Permission denied"
@@ -121,10 +145,10 @@
     }
   },
   "invalidKeyResponse": {
-    "message": "Invalid Immich API Key response"
+    "message": "Unexpected API key response from Immich"
   },
   "missingPermissions": {
-    "message": "API Key is missing permissions: $P1$",
+    "message": "API key is missing permissions: $P1$",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -132,10 +156,10 @@
     }
   },
   "invalidAlbums": {
-    "message": "Invalid Immich album response"
+    "message": "Unexpected album response from Immich"
   },
   "invalidUpload": {
-    "message": "Invalid Immich upload response"
+    "message": "Unexpected upload response from Immich"
   },
   "addAlbumFailed": {
     "message": "Could not add to album: $P1$",
@@ -146,16 +170,16 @@
     }
   },
   "invalidResponse": {
-    "message": "Invalid response"
+    "message": "Unexpected response"
   },
   "unsupportedUrl": {
-    "message": "Only HTTP(S) images are supported; blob, data and local files are not supported"
+    "message": "Only HTTP and HTTPS images are supported"
   },
   "noDownload": {
-    "message": "No image available to download"
+    "message": "No downloadable image found"
   },
   "downloadFailed": {
-    "message": "Image download failed: HTTP $P1$",
+    "message": "Image download failed (HTTP $P1$)",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -163,10 +187,10 @@
     }
   },
   "invalidImage": {
-    "message": "Response is not a recognized image (possibly a login page, hotlink protection or unsupported format)"
+    "message": "Response is not a supported image (may require login or block direct access)"
   },
   "sourceFailed": {
-    "message": "Source links were not saved: $P1$",
+    "message": "Source link not saved: $P1$",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -174,7 +198,7 @@
     }
   },
   "albumFailed": {
-    "message": "Not added to the default album: $P1$",
+    "message": "Not added to album: $P1$",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -185,31 +209,31 @@
     "message": "Pixiv original"
   },
   "qualityOrig": {
-    "message": "X orig response"
+    "message": "X original"
   },
   "qualityCandidate": {
-    "message": "Largest page srcset candidate"
+    "message": "Highest-resolution source"
   },
   "qualityPage": {
-    "message": "Page image URL"
+    "message": "Page image"
   },
   "duplicate": {
-    "message": "Image already exists; no duplicate created"
+    "message": "Already in library"
   },
   "uploaded": {
-    "message": "Image uploaded"
+    "message": "Saved"
   },
   "inAlbum": {
-    "message": "In the default album"
+    "message": "Added to album"
   },
   "serverVersion": {
-    "message": "Immich version"
+    "message": "Server"
   },
   "photos": {
-    "message": "My photos"
+    "message": "Photos"
   },
   "storageUsed": {
-    "message": "Storage used"
+    "message": "Storage"
   },
   "albums": {
     "message": "Albums"
@@ -223,7 +247,7 @@
     }
   },
   "quotaDetail": {
-    "message": "of $P1$ quota",
+    "message": "of $P1$",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -237,10 +261,10 @@
     "message": "Home"
   },
   "currentAccount": {
-    "message": "Current account"
+    "message": "This account"
   },
   "destinationDetail": {
-    "message": "Save to $P1$",
+    "message": "$P1$",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -248,16 +272,16 @@
     }
   },
   "qualityXFallback": {
-    "message": "X resized fallback"
+    "message": "X large fallback"
   },
   "askEveryTime": {
     "message": "Ask every time"
   },
   "chooseAlbum": {
-    "message": "Choose an album"
+    "message": "Choose album"
   },
   "searchAlbums": {
-    "message": "Search albums"
+    "message": "Search albums…"
   },
   "loadingAlbums": {
     "message": "Loading albums…"
@@ -275,13 +299,13 @@
     "message": "This save was cancelled. Right-click the image to try again."
   },
   "openPickerFailed": {
-    "message": "Could not display the album picker on this page"
+    "message": "Could not open the album picker on this page"
   },
   "chooseAlbumOnSave": {
-    "message": "Choose an album when saving"
+    "message": "Ask every time"
   },
   "saveList": {
-    "message": "Save list"
+    "message": "Save queue"
   },
   "clearCompleted": {
     "message": "Clear finished"
@@ -302,22 +326,22 @@
     "message": "Saved"
   },
   "taskDuplicate": {
-    "message": "Already exists"
+    "message": "Duplicate"
   },
   "taskWarning": {
-    "message": "Partially saved"
+    "message": "Partial"
   },
   "taskError": {
     "message": "Failed"
   },
   "toastQueued": {
-    "message": "Added to queue"
+    "message": "Added to save queue"
   },
   "taskServerChanged": {
-    "message": "The server configuration changed. Restore the original server and retry."
+    "message": "Server settings changed. Restore the original server to retry."
   },
   "taskSummary": {
-    "message": "$P1$ pending, $P2$ total",
+    "message": "$P1$ active, $P2$ total",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -328,10 +352,37 @@
     }
   },
   "pendingTasks": {
-    "message": "In progress"
+    "message": "Save queue"
+  },
+  "queueIdle": {
+    "message": "Idle"
+  },
+  "queueActive": {
+    "message": "$P1$ active",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "queueFailed": {
+    "message": "$P1$ failed",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "recordsCount": {
+    "message": "$P1$ items",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
   },
   "openSaveList": {
-    "message": "Open save list, $P1$ in progress",
+    "message": "Open save queue, $P1$ active",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -339,7 +390,7 @@
     }
   },
   "taskRetention": {
-    "message": "Keep finished records for"
+    "message": "Keep history for"
   },
   "retentionHour": {
     "message": "1 hour"

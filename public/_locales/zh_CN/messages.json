@@ -5,17 +5,29 @@
   "saveToImmich": {
     "message": "保存到 Immich"
   },
+  "setupTagline": {
+    "message": "把网页图片原样保存到你的 Immich 图库"
+  },
   "settings": {
     "message": "设置"
   },
   "backHome": {
-    "message": "返回主页"
+    "message": "返回"
+  },
+  "close": {
+    "message": "关闭"
   },
   "connectTitle": {
     "message": "连接 Immich"
   },
   "connect": {
     "message": "连接"
+  },
+  "serverSection": {
+    "message": "服务器"
+  },
+  "preferencesSection": {
+    "message": "保存偏好"
   },
   "serverUrl": {
     "message": "服务器地址"
@@ -24,25 +36,37 @@
     "message": "API Key"
   },
   "keyPlaceholder": {
-    "message": "输入 Immich API Key"
+    "message": "粘贴 Immich API Key"
+  },
+  "showApiKey": {
+    "message": "显示 API Key"
+  },
+  "hideApiKey": {
+    "message": "隐藏 API Key"
+  },
+  "openImmich": {
+    "message": "打开 Immich"
   },
   "defaultAlbum": {
-    "message": "默认相册"
+    "message": "默认保存位置"
+  },
+  "destination": {
+    "message": "保存位置"
   },
   "libraryOnly": {
     "message": "仅保存到图库"
   },
   "sourceOption": {
-    "message": "在图片描述中记录来源链接"
+    "message": "在描述中记录来源链接"
   },
   "library": {
     "message": "图库"
   },
   "albumUnavailable": {
-    "message": "相册不可用，请在设置中重新选择"
+    "message": "相册已失效"
   },
   "noSaves": {
-    "message": "暂无保存任务"
+    "message": "还没有保存记录"
   },
   "usage": {
     "message": "在网页图片上右键 → 保存到 Immich"
@@ -60,7 +84,7 @@
     "message": "深色"
   },
   "themeButton": {
-    "message": "外观：$P1$，点击切换为$P2$",
+    "message": "外观：$P1$（点击切换为$P2$）",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -71,34 +95,34 @@
     }
   },
   "connected": {
-    "message": "连接正常"
+    "message": "已连接"
   },
   "disconnected": {
-    "message": "连接失败"
+    "message": "连接断开"
   },
   "checking": {
-    "message": "正在检查连接…"
+    "message": "检查中…"
   },
   "saving": {
     "message": "保存中…"
   },
   "autoSaved": {
-    "message": "已自动保存"
+    "message": "已保存"
   },
   "saveFailed": {
     "message": "保存失败"
   },
   "completeAddress": {
-    "message": "地址填写完整后自动保存"
+    "message": "请输入完整服务器地址"
   },
   "enterKey": {
-    "message": "请填写 API Key"
+    "message": "请输入 API Key"
   },
   "configureFirst": {
-    "message": "请先打开扩展，配置 Immich 连接"
+    "message": "请先打开 Immich Stash 连接服务器"
   },
   "invalidServerUrl": {
-    "message": "服务器地址须为 HTTP / HTTPS 地址，不能包含账号、密码、查询参数或片段"
+    "message": "请填写 HTTP / HTTPS 地址，不包含账号密码、查询参数或片段"
   },
   "invalidKey": {
     "message": "API Key 无效"
@@ -121,10 +145,10 @@
     }
   },
   "invalidKeyResponse": {
-    "message": "Immich API Key 响应无效"
+    "message": "Immich 返回的 API Key 信息无效"
   },
   "missingPermissions": {
-    "message": "API Key 缺少权限：$P1$",
+    "message": "API Key 缺少必要权限：$P1$",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -132,13 +156,13 @@
     }
   },
   "invalidAlbums": {
-    "message": "Immich 相册响应无效"
+    "message": "Immich 返回的相册数据无效"
   },
   "invalidUpload": {
-    "message": "Immich 上传响应无效"
+    "message": "Immich 返回的上传响应无效"
   },
   "addAlbumFailed": {
-    "message": "添加相册失败：$P1$",
+    "message": "加入相册失败：$P1$",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -146,16 +170,16 @@
     }
   },
   "invalidResponse": {
-    "message": "响应无效"
+    "message": "服务器响应无效"
   },
   "unsupportedUrl": {
-    "message": "仅支持 HTTP / HTTPS 图片，暂不支持 blob、data 或本地文件"
+    "message": "仅支持保存 HTTP / HTTPS 网页图片"
   },
   "noDownload": {
-    "message": "没有可下载的图片"
+    "message": "未找到可下载的图片"
   },
   "downloadFailed": {
-    "message": "图片下载失败：HTTP $P1$",
+    "message": "图片下载失败（HTTP $P1$）",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -163,10 +187,10 @@
     }
   },
   "invalidImage": {
-    "message": "响应不是可识别的图片文件（可能是登录页、防盗链页面或不支持的格式）"
+    "message": "返回的不是有效图片（可能需要登录或受防盗链限制）"
   },
   "sourceFailed": {
-    "message": "来源信息未保存：$P1$",
+    "message": "来源链接未保存：$P1$",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -174,7 +198,7 @@
     }
   },
   "albumFailed": {
-    "message": "未加入默认相册：$P1$",
+    "message": "未加入相册：$P1$",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -185,31 +209,31 @@
     "message": "Pixiv 原图"
   },
   "qualityOrig": {
-    "message": "X orig 版本"
+    "message": "X 原图"
   },
   "qualityCandidate": {
-    "message": "网页最大 srcset 候选"
+    "message": "页面最高清源"
   },
   "qualityPage": {
-    "message": "网页图片地址"
+    "message": "页面图片"
   },
   "duplicate": {
-    "message": "图片已存在，未创建重复资源"
+    "message": "图库中已存在"
   },
   "uploaded": {
-    "message": "图片已上传"
+    "message": "已上传"
   },
   "inAlbum": {
-    "message": "已在默认相册中"
+    "message": "已加入相册"
   },
   "serverVersion": {
-    "message": "Immich 版本"
+    "message": "服务器"
   },
   "photos": {
-    "message": "我的图片"
+    "message": "照片"
   },
   "storageUsed": {
-    "message": "已用存储"
+    "message": "存储"
   },
   "albums": {
     "message": "相册"
@@ -223,7 +247,7 @@
     }
   },
   "quotaDetail": {
-    "message": "配额 $P1$",
+    "message": "共 $P1$",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -231,7 +255,7 @@
     }
   },
   "unavailable": {
-    "message": "暂不可用"
+    "message": "不可用"
   },
   "home": {
     "message": "主页"
@@ -240,7 +264,7 @@
     "message": "当前账户"
   },
   "destinationDetail": {
-    "message": "保存到 $P1$",
+    "message": "$P1$",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -248,7 +272,7 @@
     }
   },
   "qualityXFallback": {
-    "message": "X 大尺寸回退版本"
+    "message": "X 高清回退"
   },
   "askEveryTime": {
     "message": "每次询问"
@@ -257,7 +281,7 @@
     "message": "选择相册"
   },
   "searchAlbums": {
-    "message": "搜索相册"
+    "message": "搜索相册…"
   },
   "loadingAlbums": {
     "message": "正在加载相册…"
@@ -275,16 +299,16 @@
     "message": "本次保存已取消，请重新右键保存图片"
   },
   "openPickerFailed": {
-    "message": "无法在当前页面显示相册选择器"
+    "message": "无法在此页面打开相册选择器"
   },
   "chooseAlbumOnSave": {
-    "message": "保存时选择相册"
+    "message": "每次询问"
   },
   "saveList": {
-    "message": "保存列表"
+    "message": "保存队列"
   },
   "clearCompleted": {
-    "message": "清除已结束"
+    "message": "清除已完成"
   },
   "retryTask": {
     "message": "重试"
@@ -311,10 +335,10 @@
     "message": "失败"
   },
   "toastQueued": {
-    "message": "已添加到队列"
+    "message": "已加入保存队列"
   },
   "taskServerChanged": {
-    "message": "服务器配置已更改，请恢复原服务器后重试"
+    "message": "服务器配置已变更，请恢复原服务器后再重试"
   },
   "taskSummary": {
     "message": "$P1$ 项进行中，共 $P2$ 项",
@@ -328,10 +352,37 @@
     }
   },
   "pendingTasks": {
-    "message": "进行中"
+    "message": "保存队列"
+  },
+  "queueIdle": {
+    "message": "空闲"
+  },
+  "queueActive": {
+    "message": "$P1$ 项进行中",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "queueFailed": {
+    "message": "$P1$ 项失败",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "recordsCount": {
+    "message": "$P1$ 条记录",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
   },
   "openSaveList": {
-    "message": "查看保存列表，$P1$ 项进行中",
+    "message": "打开保存队列，$P1$ 项进行中",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -339,7 +390,7 @@
     }
   },
   "taskRetention": {
-    "message": "已结束记录保留时间"
+    "message": "历史记录保留"
   },
   "retentionHour": {
     "message": "1 小时"
