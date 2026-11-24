@@ -1,6 +1,6 @@
 {
   "extensionDescription": {
-    "message": "Save web images to your Immich server, with original-quality candidates for X."
+    "message": "Save web images directly to your self-hosted Immich library, with original-quality support for X and Pixiv."
   },
   "saveToImmich": {
     "message": "Save to Immich"

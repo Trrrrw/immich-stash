@@ -1,6 +1,6 @@
 {
   "extensionDescription": {
-    "message": "将网页图片保存到 Immich，优先获取可用的高质量图片。"
+    "message": "将网页图片直接保存到自部署的 Immich 图库，自动优先获取高质量图片，并支持 X 与 Pixiv 原图。"
   },
   "saveToImmich": {
     "message": "保存到 Immich"
