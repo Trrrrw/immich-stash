@@ -10,7 +10,9 @@
     "build": "vite build && node scripts/check-build.mjs",
     "test": "node --import tsx --import ./tests/setup.ts --test tests/*.test.ts",
     "build:firefox": "vite build --mode firefox && node scripts/check-build.mjs dist-firefox",
-    "dev:firefox": "vite build --mode firefox --watch"
+    "dev:firefox": "vite build --mode firefox --watch",
+    "check:version": "node scripts/release-meta.mjs check",
+    "package": "node scripts/pack.mjs"
   },
   "devDependencies": {
     "@types/chrome": "latest",

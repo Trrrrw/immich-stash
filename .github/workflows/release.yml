@@ -1,0 +1,204 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to publish (e.g. v0.2.0 or v0.2.0-beta.1)'
+        required: true
+        type: string
+      skip_stores:
+        description: 'Only publish GitHub Release and skip browser stores'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    name: Build & GitHub Release
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+      version: ${{ steps.meta.outputs.version }}
+      prerelease: ${{ steps.meta.outputs.prerelease }}
+    steps:
+      - name: Resolve tag
+        id: resolve
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "tag=${{ inputs.tag }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.resolve.outputs.tag }}
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Verify tag and extract release metadata
+        id: meta
+        shell: bash
+        run: |
+          TAG="${{ steps.resolve.outputs.tag }}"
+          node scripts/release-meta.mjs check --tag "$TAG"
+          node scripts/release-meta.mjs notes --tag "$TAG" --out-dir release-meta
+          VERSION=$(node -e "const d = JSON.parse(require('fs').readFileSync('release-meta/release-notes.json','utf8')); console.log(d.version)")
+          PRERELEASE=$(node -e "const d = JSON.parse(require('fs').readFileSync('release-meta/release-notes.json','utf8')); console.log(d.prerelease)")
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "prerelease=$PRERELEASE" >> "$GITHUB_OUTPUT"
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Run tests
+        run: pnpm test
+
+      - name: Build Chromium extension
+        run: pnpm build
+
+      - name: Build Firefox extension
+        run: pnpm build:firefox
+
+      - name: Pack release archives
+        run: node scripts/pack.mjs --tag "${{ steps.meta.outputs.tag }}"
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          PRERELEASE: ${{ steps.meta.outputs.prerelease }}
+        run: |
+          PRERELEASE_FLAG=""
+          if [ "$PRERELEASE" = "true" ]; then
+            PRERELEASE_FLAG="--prerelease"
+          fi
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" \
+              --title "Immich Stash $TAG" \
+              --notes-file release-meta/release-notes.md \
+              ${PRERELEASE_FLAG}
+            gh release upload "$TAG" release/*.zip release/SHA256SUMS.txt --clobber
+          else
+            gh release create "$TAG" \
+              release/*.zip release/SHA256SUMS.txt \
+              --title "Immich Stash $TAG" \
+              --notes-file release-meta/release-notes.md \
+              ${PRERELEASE_FLAG}
+          fi
+
+      - name: Upload release bundle for store jobs
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-bundle
+          path: |
+            release/*.zip
+            release/SHA256SUMS.txt
+            release-meta/release-notes.json
+          retention-days: 7
+
+  publish-chrome:
+    name: Publish to Chrome Web Store
+    needs: build-and-release
+    if: needs.build-and-release.outputs.prerelease != 'true' && inputs.skip_stores != true
+    runs-on: ubuntu-latest
+    environment: release
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.build-and-release.outputs.tag }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-bundle
+          path: bundle
+
+      - name: Upload and submit to Chrome Web Store
+        env:
+          CWS_CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
+          CWS_CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
+          CWS_REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
+          CWS_PUBLISHER_ID: ${{ secrets.CWS_PUBLISHER_ID }}
+          EXTENSION_ZIP: bundle/release/immich-stash-v${{ needs.build-and-release.outputs.version }}-chromium.zip
+        run: node scripts/publish-chrome.mjs
+
+  publish-edge:
+    name: Publish to Microsoft Edge Add-ons
+    needs: build-and-release
+    if: needs.build-and-release.outputs.prerelease != 'true' && inputs.skip_stores != true
+    runs-on: ubuntu-latest
+    environment: release
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.build-and-release.outputs.tag }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-bundle
+          path: bundle
+
+      - name: Upload and submit to Microsoft Edge Add-ons
+        env:
+          EDGE_CLIENT_ID: ${{ secrets.EDGE_CLIENT_ID }}
+          EDGE_API_KEY: ${{ secrets.EDGE_API_KEY }}
+          EDGE_PRODUCT_ID: ${{ secrets.EDGE_PRODUCT_ID }}
+          EXTENSION_ZIP: bundle/release/immich-stash-v${{ needs.build-and-release.outputs.version }}-chromium.zip
+          RELEASE_NOTES_JSON: bundle/release-meta/release-notes.json
+        run: node scripts/publish-edge.mjs
+
+  publish-firefox:
+    name: Publish to Firefox Add-ons (AMO)
+    needs: build-and-release
+    if: needs.build-and-release.outputs.prerelease != 'true' && inputs.skip_stores != true
+    runs-on: ubuntu-latest
+    environment: release
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.build-and-release.outputs.tag }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-bundle
+          path: bundle
+
+      - name: Upload and submit to Firefox Add-ons
+        env:
+          AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+          AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+          EXTENSION_ZIP: bundle/release/immich-stash-v${{ needs.build-and-release.outputs.version }}-firefox.zip
+          SOURCE_ZIP: bundle/release/immich-stash-v${{ needs.build-and-release.outputs.version }}-source.zip
+          RELEASE_NOTES_JSON: bundle/release-meta/release-notes.json
+        run: node scripts/publish-firefox.mjs
