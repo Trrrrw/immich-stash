@@ -6,6 +6,7 @@ import { errorMessage, type Settings } from './settings';
 export interface Feedback {
   state: 'working' | 'success' | 'duplicate' | 'warning' | 'error';
   message: string;
+  albumAdded?: boolean;
 }
 
 export interface AlbumChoice {
@@ -56,5 +57,6 @@ export async function saveSelection(
         ? 'duplicate'
         : 'success',
     message: `${saved} · ${quality}${addedToAlbum ? ` · ${t('inAlbum')}` : ''}${warnings.length ? `\n${warnings.join('\n')}` : ''}`,
+    albumAdded: addedToAlbum,
   };
 }

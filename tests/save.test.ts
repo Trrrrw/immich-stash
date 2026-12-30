@@ -33,6 +33,7 @@ test('duplicate still joins album and never overwrites existing description', as
       'https://immich.test/api/assets',
       'https://immich.test/api/albums/album/assets',
     ]);
+    assert.equal(result.albumAdded, true);
   } finally {
     mock.restoreAll();
   }
@@ -58,6 +59,7 @@ test('source failure does not hide successful upload or prevent album addition',
     assert.match(result.message, /来源/);
     assert.match(result.message, /相册/);
     assert.equal(paths.length, 4);
+    assert.equal(result.albumAdded, false);
   } finally {
     mock.restoreAll();
   }

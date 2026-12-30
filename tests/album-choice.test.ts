@@ -18,7 +18,14 @@ test(
     ) => unknown;
     let closeTab!: (tabId: number) => void;
     const session: Record<string, unknown> = {};
-    const local: Record<string, any> = {};
+    const local: Record<string, any> = {
+      albumUsage: {
+        'https://immich.test|chosen': 2,
+        'https://immich.test|other': 0,
+        'https://immich.test|work': 5,
+        'https://immich.test|archive': 2,
+      },
+    };
     const pickers: { target: chrome.scripting.InjectionTarget; options: PickerOptions }[] = [];
     const requests: string[] = [];
     const settings = {
@@ -103,8 +110,10 @@ test(
           return Response.json({ permissions: ['all'] });
         if (url.endsWith('/api/albums'))
           return Response.json([
-            { id: 'chosen', albumName: '收藏' },
-            { id: 'other', albumName: '其他' },
+            { id: 'chosen', albumName: 'Travel' },
+            { id: 'other', albumName: 'Games' },
+            { id: 'work', albumName: 'Work' },
+            { id: 'archive', albumName: 'Archive' },
           ]);
         if (url === info.srcUrl || url === otherInfo.srcUrl)
           return new Response(
@@ -157,7 +166,12 @@ test(
       const list = { type: 'getAlbumChoices', requestId: first.options.requestId };
       assert.deepEqual(await send(list, 42), {
         ok: true,
-        albums: [{ id: 'chosen', albumName: '收藏' }, { id: 'other', albumName: '其他' }],
+        albums: [
+          { id: 'work', albumName: 'Work' },
+          { id: 'archive', albumName: 'Archive' },
+          { id: 'chosen', albumName: 'Travel' },
+          { id: 'other', albumName: 'Games' },
+        ],
       });
       assert.deepEqual(requests.splice(0), [
         'https://immich.test/api/api-keys/me',

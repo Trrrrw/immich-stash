@@ -456,9 +456,7 @@ export function renderAlbumPicker(options: PickerOptions): void {
     .sendMessage({ type: 'getAlbumChoices', requestId: options.requestId })
     .then((result: { ok: boolean; albums: Album[]; error?: string }) => {
       if (!result.ok) throw new Error(result.error);
-      albums = result.albums.sort((a, b) =>
-        a.albumName.localeCompare(b.albumName),
-      );
+      albums = result.albums;
       if (!albums.some((album) => album.id === selected)) selected = '';
       ready = true;
       list.disabled = false;
