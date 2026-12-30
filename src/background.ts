@@ -18,6 +18,27 @@ type Theme = 'system' | 'light' | 'dark';
 const menuId = 'save-to-immich';
 const queueAlarm = 'save-queue';
 const cleanupAlarm = 'task-history-cleanup';
+let albumUsageWrites: Promise<void> = Promise.resolve();
+function incrementAlbumUsage(serverUrl: string, albumId: string): Promise<void> {
+  albumUsageWrites = albumUsageWrites.then(async () => {
+    const { albumUsage = {} } =
+      await chrome.storage.local.get<{ albumUsage?: Record<string, number> }>(
+        'albumUsage',
+      );
+    const key = `${serverUrl}|${albumId}`;
+    const current = albumUsage[key] ?? 0;
+    await chrome.storage.local.set({
+      albumUsage: {
+        ...albumUsage,
+        [key]: current + 1,
+      },
+    });
+  }).catch((error) => {
+    console.warn('Failed to update album usage:', error);
+  });
+  return albumUsageWrites;
+}
+
 const queue = new TaskQueue({
   read: async () => (await chrome.storage.local.get<{ saveTasks?: SaveTask[] }>('saveTasks')).saveTasks || [],
   write: async (saveTasks) => { await chrome.storage.local.set({ saveTasks }); },
@@ -25,7 +46,18 @@ const queue = new TaskQueue({
   const settings = await getSettings();
   if (settings.serverUrl !== task.settings.serverUrl || !settings.apiKey)
     throw new Error(t('taskServerChanged'));
-  return saveSelection({ ...task.settings, apiKey: settings.apiKey }, task.selection, progress);
+  const result = await saveSelection(
+    { ...task.settings, apiKey: settings.apiKey },
+    task.selection,
+    progress,
+  );
+  if (result.albumAdded && task.settings.albumId) {
+    await incrementAlbumUsage(
+      task.settings.serverUrl,
+      task.settings.albumId,
+    );
+  }
+  return result;
 });
 async function cleanHistory(): Promise<void> {
   await queue.prune((await getTaskRetentionHours()) * 60 * 60 * 1000);
@@ -270,7 +302,19 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
       return current;
     });
     if (message.type === 'getAlbumChoices') {
-      respond({ ok: true, albums: await new Immich(choice.settings).connect() });
+      const albums = await new Immich(choice.settings).connect();
+      const { albumUsage = {} } =
+        await chrome.storage.local.get<{ albumUsage?: Record<string, number> }>(
+          'albumUsage',
+        );
+      const serverPrefix = `${choice.settings.serverUrl}|`;
+      const sortedAlbums = [...albums].sort(
+        (a, b) =>
+          (albumUsage[`${serverPrefix}${b.id}`] ?? 0) -
+            (albumUsage[`${serverPrefix}${a.id}`] ?? 0) ||
+          a.albumName.localeCompare(b.albumName),
+      );
+      respond({ ok: true, albums: sortedAlbums });
     } else if (message.type === 'saveToAlbum') {
       await rememberSiteAlbum(choice.settings.serverUrl, choice.selection.pageUrl, message.albumId);
       await enqueue({
